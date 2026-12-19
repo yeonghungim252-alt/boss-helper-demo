@@ -1,0 +1,2973 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>사장님 도우미 AI</title>
+<style>
+  :root {
+    --ground: #FFFFFF;
+    --card: #FFFFFF;
+    --fill: #F4F7FB;
+    --fill-strong: #E6EEF8;
+    --text: #111827;
+    --quiet: #4B5563;
+    --faint: #6B7280;
+    --navy: #0F2744;
+    --navy-deep: #0A1B30;
+    --accent: #38BDF8;
+    --accent-deep: #0284C7;
+    --on-accent: #0A1B30;
+    --sky-bg: #E0F2FE;
+    --sky-text: #0369A1;
+    --navy-bg: #EAF0F7;
+    --navy-text: #0F2744;
+    --key: #0F2744;
+    --on-key: #FFFFFF;
+    --ring: rgb(56 189 248 / .45);
+    --border: #E2E8F0;
+    --r-card: 20px;
+    --r-part: 13px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #0B1120;
+      --card: #111827;
+      --fill: #1E293B;
+      --fill-strong: #273549;
+      --text: #F9FAFB;
+      --quiet: #CBD5E1;
+      --faint: #94A3B8;
+      --navy: #0F2744;
+      --navy-deep: #081526;
+      --accent: #38BDF8;
+      --accent-deep: #0EA5E9;
+      --on-accent: #081526;
+      --sky-bg: rgb(56 189 248 / .18);
+      --sky-text: #7DD3FC;
+      --navy-bg: rgb(30 58 138 / .32);
+      --navy-text: #E2E8F0;
+      --key: #38BDF8;
+      --on-key: #081526;
+      --ring: rgb(56 189 248 / .45);
+      --border: #1F2937;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    line-height: 1.5;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  @media (min-width: 760px) {
+    .wrap {
+      padding: 24px 24px calc(36px + env(safe-area-inset-bottom));
+      gap: 18px;
+    }
+    .grid-main {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+  }
+  @media (max-width: 759px) {
+    .grid-main {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  }
+
+  .col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    padding: 16px;
+    box-shadow: 0 2px 14px rgb(15 39 68 / .04);
+  }
+
+  @media (min-width: 760px) {
+    .card { padding: 18px; }
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #0F2744 0%, #173A63 100%);
+    color: #FFFFFF;
+    border-radius: var(--r-card);
+    padding: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 10px 26px rgb(15 39 68 / .18);
+  }
+
+  .hero-brand-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .hero-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgb(0 0 0 / .14);
+  }
+
+  .brand-logo svg {
+    width: 34px;
+    height: 34px;
+    display: block;
+  }
+
+  .brand-name {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: #FFFFFF;
+  }
+
+  .brand-slogan {
+    margin: 3px 0 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: #BAE6FD;
+  }
+
+  .hero-shop-box {
+    background: rgb(255 255 255 / .10);
+    border: 1px solid rgb(56 189 248 / .28);
+    border-radius: var(--r-part);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hero-sub {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: #CBD5E1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: #38BDF8;
+    color: #0A1B30;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .hero-stat {
+    background: rgb(255 255 255 / .09);
+    border-radius: var(--r-part);
+    padding: 9px 10px;
+    min-width: 0;
+  }
+
+  .hero-stat-label {
+    font-size: 11.5px;
+    color: #BAE6FD;
+  }
+
+  .hero-stat-val {
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 2px;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .card-desc {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (max-width: 460px) {
+    .field-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+
+  input[type="text"],
+  select,
+  textarea {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--r-part);
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.4;
+    outline: none;
+    transition: box-shadow 140ms ease-out, border-color 140ms ease-out;
+  }
+
+  input::placeholder {
+    color: var(--faint);
+  }
+
+  input:focus,
+  select:focus {
+    border-color: var(--accent-deep);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+
+  .select-wrap {
+    position: relative;
+  }
+
+  .select-wrap select {
+    padding-right: 36px;
+    cursor: pointer;
+  }
+
+  .select-wrap .glyph {
+    position: absolute;
+    right: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--quiet);
+  }
+
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .chip {
+    appearance: none;
+    border: none;
+    min-height: 44px;
+    padding: 9px 12px;
+    border-radius: var(--r-part);
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+  }
+
+  .chip:active {
+    transform: scale(.97);
+  }
+
+  .chip.active {
+    background: var(--navy);
+    color: #FFFFFF;
+  }
+
+  .tabs-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .tabs-hint-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--faint);
+  }
+
+  .tabs-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 24px 4px 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
+  }
+  .tabs-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+  }
+
+  .tab-btn:active {
+    transform: scale(.97);
+  }
+
+  .tab-btn.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #FFFFFF;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: var(--r-part);
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 120ms ease-out, opacity 140ms ease-out, background 140ms ease-out;
+  }
+
+  .btn:active {
+    transform: scale(.97);
+  }
+
+  .btn-primary {
+    border-color: transparent;
+    background: var(--navy);
+    color: #FFFFFF;
+    font-weight: 700;
+    width: 100%;
+    box-shadow: 0 4px 14px rgb(15 39 68 / .18);
+  }
+
+  .btn-sm {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+
+  .result-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .result-card {
+    background: var(--fill);
+    border-radius: var(--r-card);
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .result-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .result-sub {
+    font-size: 12px;
+    color: var(--quiet);
+    font-weight: 500;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .badge.green {
+    background: var(--navy-bg);
+    color: var(--navy-text);
+  }
+
+  .badge.amber {
+    background: var(--sky-bg);
+    color: var(--sky-text);
+  }
+
+  .result-body {
+    background: var(--card);
+    border-radius: var(--r-part);
+    padding: 13px;
+  }
+
+  .result-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-line;
+    color: var(--text);
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .result-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .result-actions.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .result-actions .btn {
+    background: var(--card);
+    width: 100%;
+    min-height: 44px;
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+
+  .result-actions .btn.copy-btn {
+    background: var(--accent);
+    border-color: transparent;
+    color: var(--on-accent);
+    font-weight: 700;
+  }
+
+  .tag-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tag-pill {
+    appearance: none;
+    border: none;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+  }
+
+  .tag-pill:active {
+    transform: scale(.97);
+  }
+
+  .tag-pill.picked {
+    background: var(--key);
+    color: var(--on-key);
+  }
+
+  .plan-card {
+    background: var(--fill);
+    border-radius: var(--r-card);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: opacity 140ms ease-out;
+  }
+
+  .plan-card.done {
+    opacity: .64;
+  }
+
+  .plan-card.done .plan-title {
+    text-decoration: line-through;
+  }
+
+  .plan-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    cursor: pointer;
+  }
+
+  .chk {
+    width: 24px;
+    height: 24px;
+    margin-top: 1px;
+    border-radius: 8px;
+    border: 1.5px solid var(--quiet);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--card);
+    color: var(--on-key);
+  }
+
+  .plan-card.done .chk {
+    background: var(--key);
+    border-color: var(--key);
+  }
+
+  .plan-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .plan-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--quiet);
+    font-weight: 600;
+  }
+
+  .plan-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .plan-caption {
+    font-size: 13.5px;
+    color: var(--quiet);
+    line-height: 1.55;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .empty-box {
+    padding: 26px 16px;
+    text-align: center;
+    color: var(--quiet);
+    font-size: 14px;
+    background: var(--fill);
+    border-radius: var(--r-part);
+    line-height: 1.6;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px);
+    background: var(--key);
+    color: var(--on-key);
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 8px 28px rgb(0 0 0 / .18);
+    transition: transform 180ms ease-out, opacity 180ms ease-out;
+    z-index: 50;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .glyph {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+
+  .plan-highlight {
+    border: 2px solid var(--accent);
+    background: var(--card);
+    border-radius: var(--r-card);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .plan-basic {
+    border: 1px solid var(--border);
+    background: var(--fill);
+    border-radius: var(--r-card);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .price-num {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .price-unit {
+    font-size: 13px;
+    color: var(--quiet);
+    font-weight: 600;
+  }
+
+  .feat-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+
+  .feat-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lock-box {
+    background: var(--fill);
+    border: 1px dashed var(--accent-deep);
+    border-radius: var(--r-card);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+
+  .lock-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .lock-desc {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--quiet);
+    line-height: 1.55;
+  }
+
+  .quota-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--fill);
+    border: 1px solid var(--border);
+    border-radius: var(--r-part);
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- 상단 브랜드 히어로 카드 -->
+  <section class="hero" aria-label="사장님 도우미 AI 브랜드 및 내 가게 요약">
+    <div class="hero-brand-bar">
+      <div class="hero-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <!-- 심플한 네이비 & 블루 스타트업 심볼 로고 -->
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="6" width="36" height="36" rx="11" fill="#0F2744"/>
+            <path d="M14 21.5L24 14L34 21.5V32.5C34 33.6 33.1 34.5 32 34.5H16C14.9 34.5 14 33.6 14 32.5V21.5Z" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M20.5 34.5V26.5H27.5V34.5" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="33.5" cy="14.5" r="3" fill="#38BDF8"/>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <h1 class="brand-name">사장님 도우미 AI</h1>
+          <p class="brand-slogan">사장님의 하루를 더 쉽게.</p>
+        </div>
+      </div>
+      <div class="hero-pill" id="heroPlanPill">주간 게시 0/7일</div>
+    </div>
+
+    <div class="hero-shop-box">
+      <div style="min-width:0">
+        <div class="hero-title" id="heroShopName">가게 이름을 입력해 주세요</div>
+        <p class="hero-sub" id="heroShopMeta">카페·디저트 · 친근함 분위기</p>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-label">가게 분위기</div>
+        <div class="hero-stat-val" id="statVibe">친근함</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">오늘 무료 생성</div>
+        <div class="hero-stat-val" id="statQuota">0 / 3회</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">저장한 문구</div>
+        <div class="hero-stat-val" id="statSaved">0개</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 기능 탭 -->
+  <div class="tabs-wrap">
+    <div class="tabs-hint-row">
+      <span>기능 메뉴</span>
+      <span>옆으로 밀어 더 보기 →</span>
+    </div>
+    <nav class="tabs-strip" aria-label="기능 선택">
+    <button type="button" class="tab-btn active" data-tab="insta">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-megaphone"></use></svg>
+      인스타 문구
+    </button>
+    <button type="button" class="tab-btn" data-tab="newmenu">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg>
+      신메뉴
+    </button>
+    <button type="button" class="tab-btn" data-tab="discount">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-tag"></use></svg>
+      할인 이벤트
+    </button>
+    <button type="button" class="tab-btn" data-tab="hashtags">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+      해시태그
+    </button>
+    <button type="button" class="tab-btn" data-tab="weekly">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>
+      주간 계획
+    </button>
+    <button type="button" class="tab-btn" data-tab="review">
+      🔒 AI 리뷰 답변 (PRO)
+    </button>
+    <button type="button" class="tab-btn" data-tab="monthly">
+      🔒 월간 계획 (PRO)
+    </button>
+    <button type="button" class="tab-btn" data-tab="pricing">
+      💎 요금제 · PRO
+    </button>
+    <button type="button" class="tab-btn" data-tab="beta">
+      🧪 베타 안내
+    </button>
+    <button type="button" class="tab-btn hidden" data-tab="account">
+      🔐 계정
+    </button>
+    <button type="button" class="tab-btn hidden" data-tab="admin">
+      🛡️ 관리자
+    </button>
+    <button type="button" class="tab-btn" data-tab="saved">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-bookmark"></use></svg>
+      저장함 <span id="savedBadgeCount">0</span>
+    </button>
+    </nav>
+  </div>
+
+  <div class="grid-main">
+    <!-- 왼쪽: 가게 기본 정보 + 분위기 설정 -->
+    <aside class="col">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">내 가게 기본 정보</h2>
+            <p class="card-desc">입력한 내용만 사실로 쓰고, 빈 항목은 추측하지 않아요</p>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="field">
+            <label for="shopName">가게 이름</label>
+            <input type="text" id="shopName" placeholder="예: 오늘의 카페, 우리분식" maxlength="40">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="shopBiz">업종</label>
+              <div class="select-wrap">
+                <select id="shopBiz">
+                  <option value="카페·디저트">카페·디저트</option>
+                  <option value="음식점·식당">음식점·식당</option>
+                  <option value="치킨·분식·야식">치킨·분식·야식</option>
+                  <option value="베이커리·빵집">베이커리·빵집</option>
+                  <option value="미용·네일·뷰티">미용·네일·뷰티</option>
+                  <option value="꽃집·공방·소품">꽃집·공방·소품</option>
+                  <option value="헬스·필라테스">헬스·필라테스</option>
+                  <option value="기타 매장">기타 매장</option>
+                </select>
+                <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+              </div>
+            </div>
+            <div class="field">
+              <label for="shopArea">동네·지역 (선택)</label>
+              <input type="text" id="shopArea" placeholder="예: 천안, 신부동" maxlength="20">
+            </div>
+          </div>
+          <div class="field">
+            <label for="shopSignature">대표 메뉴·강점 (선택)</label>
+            <input type="text" id="shopSignature" placeholder="예: 수제 소금빵, 매일 볶는 원두" maxlength="50">
+          </div>
+          <div class="field">
+            <label>가게 분위기</label>
+            <div class="chips" id="vibeChips">
+              <button type="button" class="chip" data-vibe="고급스러움">고급스러움</button>
+              <button type="button" class="chip active" data-vibe="친근함">친근함</button>
+              <button type="button" class="chip" data-vibe="감성적">감성적</button>
+              <button type="button" class="chip" data-vibe="전문적">전문적</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 오른쪽: 선택된 기능 패널 -->
+    <main class="col">
+      <!-- 1. 인스타그램 홍보 문구 -->
+      <section class="card panel" id="panel-insta">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">인스타그램 홍보 문구 생성</h2>
+            <p class="card-desc">입력하신 가게 정보만으로 3가지 다른 스타일의 문구를 만들어요</p>
+          </div>
+        </div>
+        <div class="field-group" style="margin-bottom:14px">
+          <div class="field">
+            <label for="instaTopic">오늘 올릴 사진·주제 (선택)</label>
+            <input type="text" id="instaTopic" placeholder="예: 비 오는 날 따뜻한 라떼 한 잔, 매장 오픈 준비">
+          </div>
+          <div class="quota-bar" id="instaQuotaBar">
+            <span>오늘 일일 무료 생성</span>
+            <span id="instaQuotaVal">0 / 3회 사용</span>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnGenInsta">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-repeat"></use></svg>
+            인스타 문구 3종 새로 만들기
+          </button>
+        </div>
+        <div class="result-list" id="instaResults"></div>
+      </section>
+
+      <!-- 2. 신메뉴 홍보 아이디어 -->
+      <section class="card panel hidden" id="panel-newmenu">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">신메뉴·신상품 홍보 아이디어</h2>
+            <p class="card-desc">입력한 신메뉴와 특징만 바탕으로 홍보안을 구성해요</p>
+          </div>
+        </div>
+        <div class="field-group" style="margin-bottom:14px">
+          <div class="field-row">
+            <div class="field">
+              <label for="newMenuName">신메뉴·신상품 이름</label>
+              <input type="text" id="newMenuName" placeholder="예: 흑임자 크림 라떼">
+            </div>
+            <div class="field">
+              <label for="newMenuFeature">핵심 특징 (선택)</label>
+              <input type="text" id="newMenuFeature" placeholder="예: 고소하고 덜 단 수제 크림">
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnGenNewMenu">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-star"></use></svg>
+            신메뉴 아이디어 만들기
+          </button>
+        </div>
+        <div class="result-list" id="newMenuResults"></div>
+      </section>
+
+      <!-- 3. 할인 이벤트 홍보 문구 -->
+      <section class="card panel hidden" id="panel-discount">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">할인 이벤트 홍보 문구</h2>
+            <p class="card-desc">입력하신 혜택과 기간만 정확히 담아 안내 문구를 만들어요</p>
+          </div>
+        </div>
+        <div class="field-group" style="margin-bottom:14px">
+          <div class="field-row">
+            <div class="field">
+              <label for="discountType">이벤트 종류</label>
+              <div class="select-wrap">
+                <select id="discountType">
+                  <option value="타임세일">타임세일 · 해피아워</option>
+                  <option value="1+1·증정">1+1 · 서비스 증정</option>
+                  <option value="리뷰·팔로우">리뷰 · 팔로우 인증</option>
+                  <option value="오픈·기념">오픈 · 시즌 기념 특가</option>
+                  <option value="단골·재방문">단골 · 재방문 감사</option>
+                </select>
+                <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+              </div>
+            </div>
+            <div class="field">
+              <label for="discountBenefit">할인·혜택 내용</label>
+              <input type="text" id="discountBenefit" placeholder="예: 전 메뉴 20% 할인, 아메리카노 1+1">
+            </div>
+          </div>
+          <div class="field">
+            <label for="discountPeriod">기간·조건 (선택)</label>
+            <input type="text" id="discountPeriod" placeholder="예: 이번 주 금~일요일 오후 2시~5시">
+          </div>
+          <button type="button" class="btn btn-primary" id="btnGenDiscount">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-tag"></use></svg>
+            이벤트 문구 만들기
+          </button>
+        </div>
+        <div class="result-list" id="discountResults"></div>
+      </section>
+
+      <!-- 4. 해시태그 추천 -->
+      <section class="card panel hidden" id="panel-hashtags">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">맞춤 해시태그 추천</h2>
+            <p class="card-desc">가게 이름·업종·입력한 지역과 키워드 기준으로 추천해요</p>
+          </div>
+        </div>
+        <div class="field-group" style="margin-bottom:14px">
+          <div class="field">
+            <label for="tagFocus">강조 키워드 (선택)</label>
+            <input type="text" id="tagFocus" placeholder="예: 데이트, 혼밥, 가성비">
+          </div>
+          <button type="button" class="btn btn-primary" id="btnGenTags">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg>
+            해시태그 새로 추천받기
+          </button>
+        </div>
+        <div class="result-list" id="tagResults"></div>
+      </section>
+
+      <!-- 5. 일주일 SNS 게시물 계획 -->
+      <section class="card panel hidden" id="panel-weekly">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">일주일 SNS 게시물 계획</h2>
+            <p class="card-desc">올린 요일은 체크하고, 요일별 문구도 바로 복사하세요</p>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnGenWeekly">전체 다시 짜기</button>
+        </div>
+        <div class="result-list" id="weeklyList"></div>
+      </section>
+
+      <!-- 6. AI 리뷰 답변 생성 (PRO 전용 · 서버 권한 검증) -->
+      <section class="card panel hidden" id="panel-review">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🔒 AI 리뷰 답변 생성</h2>
+            <p class="card-desc">긍정·부정 리뷰를 분석해 매장 분위기에 맞는 사장님 답글을 작성하는 PRO 전용 기능이에요</p>
+          </div>
+          <span class="badge amber">PRO 전용</span>
+        </div>
+        <div class="lock-box" id="reviewLockBox">
+          <div style="font-size:28px" aria-hidden="true">🔒</div>
+          <h3 class="lock-title">PRO 유료 플랜 전용 기능이에요</h3>
+          <p class="lock-desc">
+            AI 리뷰 답변 생성과 긍정·부정 리뷰 분석은 <strong>PRO 플랜(월 9,900원)</strong>에서 이용할 수 있어요.<br>
+            <span id="reviewServerNote" style="font-size:12px;color:var(--faint)">무료 플랜 계정은 서버에서도 접근이 제한됩니다.</span>
+          </p>
+          <div class="result-actions two" style="margin-top:4px">
+            <button type="button" class="btn" id="btnCheckReviewAuth">서버 권한 확인</button>
+            <button type="button" class="btn btn-primary" data-go-tab="pricing">PRO 요금제 보기</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. 월간 홍보 콘텐츠 계획 (PRO 전용 · 서버 권한 검증) -->
+      <section class="card panel hidden" id="panel-monthly">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🔒 월간 홍보 콘텐츠 계획</h2>
+            <p class="card-desc">한 달(4주) 시즌 흐름에 맞춘 매장 SNS 콘텐츠 캘린더예요</p>
+          </div>
+          <span class="badge amber">PRO 전용</span>
+        </div>
+        <div class="lock-box">
+          <div style="font-size:28px" aria-hidden="true">🔒</div>
+          <h3 class="lock-title">PRO 유료 플랜 전용 기능이에요</h3>
+          <p class="lock-desc">
+            월간 홍보 콘텐츠 계획과 확장된 홍보 문구 생성 기능은 <strong>PRO 플랜(월 9,900원)</strong>에서 이용할 수 있어요.<br>
+            <span style="font-size:12px;color:var(--faint)">현재는 요금제 안내 화면으로 제공 중입니다.</span>
+          </p>
+          <button type="button" class="btn btn-primary" data-go-tab="pricing">PRO 요금제 보기</button>
+        </div>
+      </section>
+
+      <!-- 8. 무료 & PRO 요금제 비교 -->
+      <section class="card panel hidden" id="panel-pricing">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">BASIC · PRO 요금제 비교</h2>
+            <p class="card-desc">현재 실제 PG 결제가 연결되어 있지 않으며, 유료 구독이 활성화되지 않습니다</p>
+          </div>
+          <span class="badge green" id="pricingPlanBadge">BASIC 이용 중</span>
+        </div>
+
+        <div class="result-card" style="margin-bottom:10px;background:#F8FAFC;border-color:#CBD5E1">
+          <div class="result-sub" style="color:var(--text);font-weight:700;line-height:1.5">
+            ⚠️ 베타 테스트 안내: 현재 PG 결제 시스템이 연결되지 않아 결제가 실행되지 않으며, 가입 안내를 눌러도 BASIC 무료 플랜이 유지됩니다.
+          </div>
+        </div>
+
+        <div class="result-card" style="margin-bottom:12px;overflow-x:auto">
+          <div class="result-top" style="margin-bottom:8px">
+            <span class="badge green">한눈에 비교하기</span>
+            <span class="result-sub">BASIC vs PRO</span>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
+            <thead>
+              <tr style="border-bottom:1.5px solid var(--border);color:var(--muted)">
+                <th style="padding:7px 4px">항목</th>
+                <th style="padding:7px 4px">BASIC (무료)</th>
+                <th style="padding:7px 4px;color:var(--navy)">PRO (월 9,900원)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:7px 4px;font-weight:600">월 이용료</td>
+                <td style="padding:7px 4px">0원</td>
+                <td style="padding:7px 4px;font-weight:700;color:var(--navy)">월 9,900원 (PG 연동 전)</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:7px 4px;font-weight:600">일일 생성 한도</td>
+                <td style="padding:7px 4px">하루 3회</td>
+                <td style="padding:7px 4px">하루 최대 100회</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:7px 4px;font-weight:600">홍보 문구·해시태그</td>
+                <td style="padding:7px 4px">✅ 제공</td>
+                <td style="padding:7px 4px">✅ 제공</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:7px 4px;font-weight:600">저장함·복사·재생성</td>
+                <td style="padding:7px 4px">✅ 제공</td>
+                <td style="padding:7px 4px">✅ 제공</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:7px 4px;font-weight:600">AI 리뷰 답변·분석</td>
+                <td style="padding:7px 4px">🔒 잠금</td>
+                <td style="padding:7px 4px">🔒 연동 후 제공</td>
+              </tr>
+              <tr>
+                <td style="padding:7px 4px;font-weight:600">월간 홍보 계획</td>
+                <td style="padding:7px 4px">🔒 잠금</td>
+                <td style="padding:7px 4px">🔒 연동 후 제공</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="result-list">
+          <article class="plan-basic">
+            <div class="result-top">
+              <span class="badge green">현재 이용 중 · BASIC 무료</span>
+              <span class="result-sub" id="pricingQuotaNote">오늘 0 / 3회 사용</span>
+            </div>
+            <div class="price-row">
+              <span class="price-num">0원</span>
+              <span class="price-unit">/ 월</span>
+            </div>
+            <ul class="feat-list">
+              <li>✅ 인스타그램 · 신메뉴 · 할인 · 해시태그 생성</li>
+              <li>✅ 하루 3회 무료 이용 (서버 기준 관리)</li>
+              <li>✅ 문구 복사, 개별 재생성, 저장함 관리</li>
+            </ul>
+          </article>
+
+          <article class="plan-highlight">
+            <div class="result-top">
+              <span class="badge amber">PRO 유료 플랜 (월 9,900원)</span>
+              <span class="result-sub">PG 결제 미연결</span>
+            </div>
+            <div class="price-row">
+              <span class="price-num">9,900원</span>
+              <span class="price-unit">/ 월</span>
+            </div>
+            <ul class="feat-list">
+              <li>🔒 AI 리뷰 답변 생성 (긍정·부정 분석 포함)</li>
+              <li>🔒 4주 월간 홍보 콘텐츠 계획 자동 구성</li>
+              <li>✨ 하루 최대 100회 넉넉한 생성 한도</li>
+            </ul>
+            <button type="button" class="btn btn-primary" id="btnPreviewPremium">PRO 가입 안내 보기 (결제 미연결)</button>
+            <div class="result-sub" id="proStatusMsg" style="text-align:center"></div>
+          </article>
+        </div>
+        <div class="result-card" style="margin-top:10px">
+          <div class="result-top">
+            <span class="badge green">내 구독 · 결제 내역</span>
+            <span class="badge amber" id="subCurrentBadge">BASIC 무료</span>
+          </div>
+          <div class="result-sub" id="subHistoryBox">로그인하면 구독 상태와 결제 내역을 확인할 수 있어요.</div>
+        </div>
+
+        <div class="result-card" style="margin-top:10px">
+          <div class="result-top" style="margin-bottom:6px">
+            <span class="badge green">약관 · 개인정보 · 환불 정책 (베타 준비)</span>
+          </div>
+          <details style="font-size:13px;line-height:1.55;margin-bottom:6px">
+            <summary style="cursor:pointer;font-weight:700">📄 서비스 이용약관</summary>
+            <p class="result-sub" style="margin-top:4px">사장님 도우미 AI 베타 서비스 이용 조건, 금지 행위(타인 계정 무단 접근·자동화 남용), 서비스 변경 및 면책 사항이 정식 오픈 전 확정 고지될 예정입니다.</p>
+          </details>
+          <details style="font-size:13px;line-height:1.55;margin-bottom:6px">
+            <summary style="cursor:pointer;font-weight:700">🔒 개인정보 처리방침</summary>
+            <p class="result-sub" style="margin-top:4px">수집 항목: 이메일 주소·비밀번호(PBKDF2 단방향 해시 저장)·저장 문구. 계정 탭의 [회원 탈퇴 및 데이터 삭제] 시 모든 개인정보와 저장 문구·세션이 즉시 파기됩니다.</p>
+          </details>
+          <details style="font-size:13px;line-height:1.55">
+            <summary style="cursor:pointer;font-weight:700">💳 구독 · 환불 정책</summary>
+            <p class="result-sub" style="margin-top:4px">현재 실제 PG 결제가 연결되지 않아 과금되지 않습니다. 향후 유료 구독 도입 시 결제 후 7일 이내 미사용 청약철회 및 해지 시 만료일까지 이용 후 자동 전환 정책이 적용됩니다.</p>
+          </details>
+        </div>
+      </section>
+
+      <!-- 9. 베타 테스트 안내 & 익명 피드백 -->
+      <section class="card panel hidden" id="panel-beta">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🧪 베타 테스트 안내</h2>
+            <p class="card-desc">소상공인 사장님을 위한 AI 홍보 비서 베타 버전입니다</p>
+          </div>
+          <span class="badge green">BETA</span>
+        </div>
+
+        <div class="result-card" style="margin-bottom:10px;background:#F0F9FF;border-color:#BAE6FD">
+          <div class="result-top" style="margin-bottom:6px">
+            <span class="badge green">사장님, 반갑습니다!</span>
+          </div>
+          <div class="result-sub" style="color:var(--text);line-height:1.6">
+            사장님 도우미 AI 베타 테스트에 함께해 주셔서 감사해요. 바쁜 매장 운영 중에 SNS 홍보 문구나 이벤트 글 쓰는 부담을 덜어드리기 위해 만들었어요. 편하게 써 보시고 솔직한 의견을 들려주세요!
+          </div>
+        </div>
+
+        <div class="result-card" style="margin-bottom:10px;background:#F8FAFC;border-color:#CBD5E1">
+          <div class="result-sub" style="color:var(--text);font-weight:700;line-height:1.5">
+            ⚠️ 현재 PG 결제가 연결되어 있지 않아 실제 결제는 진행되지 않습니다. 유료 구독이 활성화되지 않으니 안심하고 무료 기능을 테스트해 주세요.
+          </div>
+        </div>
+
+        <div class="result-card" style="margin-bottom:10px">
+          <div class="result-top" style="margin-bottom:6px">
+            <span class="badge green">처음 오셨나요? 3단계 쉬운 이용 방법</span>
+          </div>
+          <div class="result-sub" style="line-height:1.7">
+            <strong>1단계 · 계정 로그인</strong>: 상단 <strong>🔐 계정</strong> 탭에서 이메일로 간단히 가입·로그인해요.<br>
+            <strong>2단계 · 가게 정보 입력</strong>: <strong>🏪 가게 정보</strong> 탭에 가게 이름·동네·대표 메뉴와 분위기를 골라 주세요.<br>
+            <strong>3단계 · 문구 생성 및 저장</strong>: <strong>📸 인스타 · ✨ 신메뉴 · 🏷️ 할인</strong> 탭에서 버튼을 누르면 바로 쓸 문구 3종이 나와요. 마음에 들면 <strong>복사</strong>하거나 <strong>저장함</strong>에 담아 두세요.
+          </div>
+        </div>
+
+        <div class="result-card" style="margin-bottom:10px">
+          <div class="result-top" style="margin-bottom:6px">
+            <span class="badge green">처음 써 보는 분을 위한 입력 예시</span>
+          </div>
+          <div class="result-sub" style="line-height:1.65">
+            • <strong>카페 예시</strong>: 가게 이름 <code>달빛 로스터리</code> / 동네 <code>천안</code> / 메뉴 <code>아메리카노, 소금빵</code> / 주제 <code>비 오는 날 따뜻한 라떼 한 잔</code><br>
+            • <strong>식당 예시</strong>: 가게 이름 <code>정성 한식당</code> / 동네 <code>두정동</code> / 메뉴 <code>점심 제육볶음 정식</code> / 주제 <code>직장인 점심 1,000원 할인</code>
+          </div>
+        </div>
+
+        <div class="result-card" style="margin-bottom:10px">
+          <div class="result-top" style="margin-bottom:6px">
+            <span class="badge green">주요 기능 한눈에 보기</span>
+          </div>
+          <ul class="feat-list" style="margin:0">
+            <li>📸 <strong>인스타그램 홍보 문구 생성</strong>: 가게 이름·메뉴·분위기만 넣으면 바로 올릴 홍보 문구 3종을 만들어요.</li>
+            <li>💾 <strong>저장함</strong>: 마음에 드는 문구를 계정별로 안전하게 저장해 두고 언제든 다시 복사해요.</li>
+            <li>🔒 <strong>AI 리뷰 답변 (PRO)</strong>: 손님 리뷰의 긍정·부정 분석과 맞춤 답글 초안을 준비 중이에요.</li>
+            <li>🔒 <strong>월간 콘텐츠 계획 (PRO)</strong>: 4주 단위 SNS 게시 일정을 자동으로 구성할 예정이에요.</li>
+          </ul>
+        </div>
+
+        <div class="result-card" style="margin-bottom:12px">
+          <div class="result-top" style="margin-bottom:6px">
+            <span class="badge amber">BASIC vs PRO 차이</span>
+          </div>
+          <div class="result-sub" style="line-height:1.6">
+            • <strong>BASIC (무료 · 0원)</strong>: 홍보 문구·해시태그·주간 계획 생성 하루 3회, 복사·저장함<br>
+            • <strong>PRO (월 9,900원 · PG 연동 후 제공)</strong>: 하루 최대 100회 생성 + AI 리뷰 답변 + 월간 콘텐츠 계획
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="card-head" style="margin-bottom:2px">
+            <div>
+              <h3 class="card-title" style="font-size:15px">💬 써 보신 뒤 한 줄 의견 들려주세요</h3>
+              <p class="card-desc">사장님 의견이 정식 버전을 더 쓰기 좋게 만들어요 (개인정보 입력 금지)</p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fbFeature">사용하신 기능</label>
+            <select id="fbFeature">
+              <option value="인스타그램 홍보 문구 생성">인스타그램 홍보 문구 생성</option>
+              <option value="신메뉴·할인·해시태그">신메뉴·할인·해시태그</option>
+              <option value="저장함">저장함</option>
+              <option value="요금제·계정">요금제·계정</option>
+              <option value="기타">기타</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fbIssue">불편했던 점</label>
+            <textarea id="fbIssue" rows="2" placeholder="예: 버튼 위치가 헷갈렸어요, 문구가 조금 길어요" maxlength="1000"></textarea>
+          </div>
+          <div class="field">
+            <label for="fbSuggestion">개선 의견</label>
+            <textarea id="fbSuggestion" rows="2" placeholder="예: 이런 기능이 있으면 좋겠어요" maxlength="1000"></textarea>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnSubmitFeedback">피드백 제출하기 (익명)</button>
+          <div class="result-sub" id="fbStatusMsg"></div>
+        </div>
+      </section>
+
+      <!-- 10. 계정 (이메일 로그인 · 회원가입 · 비밀번호 변경 · 로그아웃) -->
+      <section class="card panel hidden" id="panel-account">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🔐 계정 및 보안</h2>
+            <p class="card-desc">이메일과 비밀번호로 안전하게 로그인하고 계정을 관리해요</p>
+          </div>
+          <span class="badge green" id="authStatusBadge">로그아웃 상태</span>
+        </div>
+
+        <div id="authLoggedOutBox" class="field-group">
+          <div class="field">
+            <label for="authEmail">이메일 주소</label>
+            <input type="text" id="authEmail" placeholder="예: boss@example.com" maxlength="80">
+          </div>
+          <div class="field">
+            <label for="authPassword">비밀번호 (8자 이상)</label>
+            <input type="password" id="authPassword" placeholder="비밀번호를 입력해 주세요" maxlength="80" style="appearance:none;-webkit-appearance:none;width:100%;min-height:46px;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--r-part);background:var(--fill);color:var(--text);font-family:inherit;font-size:15px">
+          </div>
+          <div class="result-actions two">
+            <button type="button" class="btn" id="btnRegister">회원가입</button>
+            <button type="button" class="btn btn-primary" id="btnLogin">로그인</button>
+          </div>
+          <div class="result-sub" id="authErrorMsg" style="color:#DC2626"></div>
+        </div>
+
+        <div id="authLoggedInBox" class="field-group hidden">
+          <div class="result-card">
+            <div class="result-top">
+              <span class="badge green" id="acctRoleLabel">일반 사용자</span>
+              <span class="badge amber" id="acctPlanLabel">무료 플랜</span>
+            </div>
+            <div class="result-text" id="acctEmailLabel" style="font-weight:700">-</div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="curPwInput">현재 비밀번호</label>
+              <input type="password" id="curPwInput" placeholder="현재 비밀번호" maxlength="80" style="appearance:none;-webkit-appearance:none;width:100%;min-height:46px;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--r-part);background:var(--fill);color:var(--text);font-family:inherit;font-size:15px">
+            </div>
+            <div class="field">
+              <label for="newPwInput">새 비밀번호 (8자 이상)</label>
+              <input type="password" id="newPwInput" placeholder="새 비밀번호" maxlength="80" style="appearance:none;-webkit-appearance:none;width:100%;min-height:46px;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--r-part);background:var(--fill);color:var(--text);font-family:inherit;font-size:15px">
+            </div>
+          </div>
+          <div class="result-actions two">
+            <button type="button" class="btn" id="btnChangePw">비밀번호 변경</button>
+            <button type="button" class="btn btn-primary" id="btnLogout">로그아웃</button>
+          </div>
+          <div class="field" style="margin-top:8px">
+            <label for="delPwInput">회원 탈퇴 (비밀번호 재확인 후 모든 데이터 삭제)</label>
+            <input type="password" id="delPwInput" placeholder="탈퇴 확인용 비밀번호" maxlength="80" style="appearance:none;-webkit-appearance:none;width:100%;min-height:46px;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--r-part);background:var(--fill);color:var(--text);font-family:inherit;font-size:15px">
+          </div>
+          <button type="button" class="btn" id="btnDeleteAccount" style="color:#DC2626;border-color:#FECACA">회원 탈퇴 및 데이터 삭제</button>
+        </div>
+      </section>
+
+      <!-- 10. 관리자 전용 대시보드 -->
+      <section class="card panel hidden" id="panel-admin">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🛡️ 관리자 대시보드</h2>
+            <p class="card-desc">사용자 현황과 서비스 한도를 관리해요 (소유자 전용 · 서버 권한 검증)</p>
+          </div>
+          <span class="badge green" id="adminRoleBadge">권한 확인 중</span>
+        </div>
+        <div id="adminLockedBox" class="lock-box hidden">
+          <div style="font-size:28px" aria-hidden="true">🛡️</div>
+          <h3 class="lock-title">관리자 전용 화면이에요</h3>
+          <p class="lock-desc" id="adminLockMsg">관리자(`owner`) 계정만 전체 통계와 서비스 설정에 접근할 수 있어요.</p>
+        </div>
+        <div id="adminContentBox" class="field-group">
+          <div class="hero-stats" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+            <div class="result-card" style="padding:12px">
+              <div class="result-sub">전체 가입자 수</div>
+              <div class="price-num" id="admTotalUsers" style="font-size:20px">-</div>
+            </div>
+            <div class="result-card" style="padding:12px">
+              <div class="result-sub">오늘 총 생성 횟수</div>
+              <div class="price-num" id="admTodayGens" style="font-size:20px">-</div>
+            </div>
+            <div class="result-card" style="padding:12px">
+              <div class="result-sub">무료 사용자 수</div>
+              <div class="price-num" id="admFreeUsers" style="font-size:20px">-</div>
+            </div>
+            <div class="result-card" style="padding:12px">
+              <div class="result-sub">PRO 사용자 수</div>
+              <div class="price-num" id="admProUsers" style="font-size:20px">-</div>
+            </div>
+            <div class="result-card" style="padding:12px">
+              <div class="result-sub">활성 / 해지 / 만료 구독</div>
+              <div class="result-text" id="admSubStats" style="font-size:15px;font-weight:700">-</div>
+            </div>
+            <div class="result-card" style="padding:12px">
+              <div class="result-sub">결제 성공 / 실패 (매출)</div>
+              <div class="result-text" id="admOrderStats" style="font-size:15px;font-weight:700">-</div>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="admFreeLimit">일일 무료 생성 한도 (회)</label>
+              <input type="text" id="admFreeLimit" value="3" maxlength="2">
+            </div>
+            <div class="field">
+              <label for="admProPrice">PRO 월 요금 (원)</label>
+              <input type="text" id="admProPrice" value="9900" maxlength="7">
+            </div>
+          </div>
+          <div class="result-actions two">
+            <button type="button" class="btn" id="btnRefreshAdmin">통계 새로고침</button>
+            <button type="button" class="btn btn-primary" id="btnSaveAdminSettings">설정 저장</button>
+          </div>
+          <div class="result-card" style="margin-top:8px">
+            <div class="result-top" style="margin-bottom:6px">
+              <span class="badge green">접수된 베타 피드백 (관리자 전용)</span>
+            </div>
+            <div class="result-sub" id="admFeedbackList">피드백을 불러오는 중...</div>
+          </div>
+          <div class="result-sub" id="adminAuthNotice" style="line-height:1.5">
+            ※ 이메일·비밀번호 기반 서버 인증(PBKDF2 해시 · HMAC 서명 토큰 · DB 세션 검증)으로 관리자 권한을 보호합니다.
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. 저장함 -->
+      <section class="card panel hidden" id="panel-saved">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">저장한 문구 모음</h2>
+            <p class="card-desc">마음에 든 문구를 모아 두고 언제든 복사해 쓰세요</p>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnClearSaved">비우기</button>
+        </div>
+        <div class="result-list" id="savedList"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  const K = {
+    name: "bh_shop_name",
+    biz: "bh_shop_biz",
+    area: "bh_shop_area",
+    sig: "bh_shop_sig",
+    vibe: "bh_shop_vibe",
+    instaTopic: "bh_insta_topic",
+    newMenuName: "bh_new_name",
+    newMenuFeat: "bh_new_feat",
+    discType: "bh_disc_type",
+    discBenefit: "bh_disc_benefit",
+    discPeriod: "bh_disc_period",
+    tagFocus: "bh_tag_focus",
+    weeklyPlan: "bh_weekly_plan",
+    weeklyDone: "bh_weekly_done",
+    saved: "bh_saved_items"
+  };
+
+  // 업종별 해시태그 풀만 보유 (가짜 메뉴/가격/혜택은 두지 않음)
+  const BIZ_TAGS = {
+    "카페·디저트": ["카페추천", "디저트맛집", "커피맛집", "신상카페", "감성카페", "데일리커피", "디저트카페", "카페투어"],
+    "음식점·식당": ["맛집추천", "오늘뭐먹지", "점심메뉴", "저녁메뉴", "로컬맛집", "외식추천", "동네맛집", "식당추천"],
+    "치킨·분식·야식": ["야식추천", "치킨맛집", "분식맛집", "간식추천", "주말야식", "동네맛집", "오늘야식", "치킨스타그램"],
+    "베이커리·빵집": ["빵집추천", "베이커리", "빵지순례", "갓구운빵", "디저트선물", "아침빵", "수제베이커리", "빵스타그램"],
+    "미용·네일·뷰티": ["뷰티샵", "네일아트", "헤어스타일", "기분전환", "뷰티케어", "데일리뷰티", "스타일링", "샵추천"],
+    "꽃집·공방·소품": ["꽃집추천", "공방", "선물추천", "감성소품", "기념일선물", "핸드메이드", "소품샵", "답례품"],
+    "헬스·필라테스": ["운동스타그램", "오운완", "필라테스", "헬스장추천", "체형교정", "건강루틴", "피트니스", "바디체크"],
+    "기타 매장": ["동네가게", "로컬샵", "단골가게", "오늘의추천", "방문환영", "소상공인", "일상추천", "우리동네"]
+  };
+
+  const VIBE_DATA = {
+    "고급스러움": {
+      closers: ["천천히 들러 여유로운 시간 보내세요.", "가까이 오실 때 편히 들러 주세요.", "차분한 시간과 함께해 보세요."],
+      moodAdj: "차분하고 정갈한"
+    },
+    "친근함": {
+      closers: ["가까이 오실 때 가볍게 들러 주세요.", "편한 마음으로 들러 보시면 좋겠습니다.", "일상 속 가벼운 휴식이 필요할 때 찾아 주세요."],
+      moodAdj: "편안하고 친근한"
+    },
+    "감성적": {
+      closers: ["오늘 하루에 작은 쉼표가 되길 바라요.", "천천히 머물다 가시면 좋겠습니다.", "기분 좋은 여운이 남는 시간 보내세요."],
+      moodAdj: "따뜻하고 감성적인"
+    },
+    "전문적": {
+      closers: ["궁금한 점은 편하게 문의해 주세요.", "필요한 정보는 언제든 편하게 물어봐 주세요.", "자세한 내용은 메시지로 편히 남겨 주세요."],
+      moodAdj: "깔끔하고 정돈된"
+    }
+  };
+
+  // 한국어 받침 판별 + 조사 자동 연결
+  function hasBatchim(word) {
+    if (!word) return false;
+    const clean = word.trim().replace(/[^가-힣a-zA-Z0-9]/g, "");
+    if (!clean) return false;
+    const ch = clean.charCodeAt(clean.length - 1);
+    if (ch >= 0xAC00 && ch <= 0xD7A3) {
+      return (ch - 0xAC00) % 28 !== 0;
+    }
+    return false;
+  }
+
+  function josa(word, pair) {
+    const [withB, withoutB] = pair.split("/");
+    return word + (hasBatchim(word) ? withB : withoutB);
+  }
+
+  // 한국어 맞춤법 및 띄어쓰기 검사/교정
+  function polishKorean(text) {
+    if (!text) return "";
+    let out = text;
+    const rules = [
+      [/할수\s*있/g, "할 수 있"],
+      [/할수\s*없/g, "할 수 없"],
+      [/될수\s*있/g, "될 수 있"],
+      [/수있/g, "수 있"],
+      [/수없/g, "수 없"],
+      [/되요\b/g, "돼요"],
+      [/안되([요네면])/g, "안 돼$1"],
+      [/않되/g, "안 돼"],
+      [/금새/g, "금세"],
+      [/몇일/g, "며칠"],
+      [/어떻해/g, "어떡해"],
+      [/오랫만/g, "오랜만"],
+      [/바램/g, "바람"],
+      [/설레임/g, "설렘"],
+      [/역활/g, "역할"],
+      [/수고하세요\./g, "수고하세요."],
+      [/[ \t]{2,}/g, " "],
+      [/ +\n/g, "\n"],
+      [/\n +/g, "\n"],
+      [/\n{3,}/g, "\n\n"]
+    ];
+    rules.forEach(([re, rep]) => {
+      out = out.replace(re, rep);
+    });
+    return out.trim();
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    shopName: $("shopName"),
+    shopBiz: $("shopBiz"),
+    shopArea: $("shopArea"),
+    shopSignature: $("shopSignature"),
+    heroShopName: $("heroShopName"),
+    heroShopMeta: $("heroShopMeta"),
+    heroPlanPill: $("heroPlanPill"),
+    statVibe: $("statVibe"),
+    statQuota: $("statQuota"),
+    statSaved: $("statSaved"),
+    savedBadgeCount: $("savedBadgeCount"),
+    pricingQuotaNote: $("pricingQuotaNote"),
+    instaTopic: $("instaTopic"),
+    instaResults: $("instaResults"),
+    newMenuName: $("newMenuName"),
+    newMenuFeature: $("newMenuFeature"),
+    newMenuResults: $("newMenuResults"),
+    discountType: $("discountType"),
+    discountBenefit: $("discountBenefit"),
+    discountPeriod: $("discountPeriod"),
+    discountResults: $("discountResults"),
+    tagFocus: $("tagFocus"),
+    tagResults: $("tagResults"),
+    weeklyList: $("weeklyList"),
+    savedList: $("savedList"),
+    toast: $("toast")
+  };
+
+  const seeds = {
+    insta: [0, 0, 0],
+    newmenu: [0, 0, 0],
+    discount: [0, 0, 0],
+    tags: 0,
+    weekly: [0, 0, 0, 0, 0, 0, 0]
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2000);
+  }
+
+  // 서버(app.py) 기반 인증 토큰, 플랜, 일일 생성 한도, 관리자 대시보드 상태
+  const TOKEN_KEY = "bh_auth_token";
+  const serverState = {
+    authenticated: false,
+    email: "",
+    role: "user",
+    plan: "free",
+    dailyUsed: 0,
+    dailyLimit: 3,
+    isAdmin: false
+  };
+
+  function getAuthToken() {
+    return localStorage.getItem(TOKEN_KEY) || "";
+  }
+
+  function setAuthToken(tok) {
+    if (tok) localStorage.setItem(TOKEN_KEY, tok);
+    else localStorage.removeItem(TOKEN_KEY);
+  }
+
+  function authFetch(url, options = {}) {
+    const tok = getAuthToken();
+    const headers = Object.assign({}, options.headers || {});
+    if (tok) headers["Authorization"] = `Bearer ${tok}`;
+    return fetch(url, Object.assign({}, options, { headers }));
+  }
+
+  function renderAuthUI() {
+    const badge = $("authStatusBadge");
+    const outBox = $("authLoggedOutBox");
+    const inBox = $("authLoggedInBox");
+    if (serverState.authenticated) {
+      if (badge) badge.textContent = "로그인됨";
+      if (outBox) outBox.classList.add("hidden");
+      if (inBox) inBox.classList.remove("hidden");
+      if ($("acctEmailLabel")) $("acctEmailLabel").textContent = serverState.email || "-";
+      if ($("acctRoleLabel")) $("acctRoleLabel").textContent = serverState.isAdmin ? "관리자 (admin)" : "일반 사용자";
+      if ($("acctPlanLabel")) $("acctPlanLabel").textContent = serverState.plan === "pro" ? "PRO 플랜" : "무료 플랜";
+    } else {
+      if (badge) badge.textContent = "로그아웃 상태";
+      if (outBox) outBox.classList.remove("hidden");
+      if (inBox) inBox.classList.add("hidden");
+    }
+  }
+
+  async function syncServerStatus() {
+    serverState.authenticated = true;
+    serverState.plan = "basic";
+    serverState.dailyLimit = 30;
+    updateSummary();
+    return;
+    try {
+      const res = await authFetch("api/status");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.ok) {
+        serverState.authenticated = !!data.authenticated;
+        serverState.email = data.email || "";
+        serverState.role = data.role || "user";
+        serverState.plan = data.plan || "free";
+        serverState.dailyUsed = Number(data.daily_used) || 0;
+        serverState.dailyLimit = Number(data.daily_limit) || 3;
+        serverState.isAdmin = !!data.is_admin;
+        if (!serverState.authenticated && getAuthToken()) {
+          setAuthToken("");
+        }
+        renderAuthUI();
+        updateSummary();
+        loadAdminDashboard();
+        loadSubscriptionHistory();
+        syncServerSaved();
+      }
+    } catch {}
+  }
+
+  async function syncServerSaved() {
+    if (!serverState.authenticated) return;
+    try {
+      const res = await authFetch("api/saved");
+      const data = await res.json();
+      if (!res.ok || !data.ok || !Array.isArray(data.items)) return;
+      const mapped = data.items.map(it => ({
+        id: `srv_${it.id}`,
+        serverId: it.id,
+        title: it.title,
+        body: it.body,
+        at: it.created_at || ""
+      }));
+      localStorage.setItem(K.saved, JSON.stringify(mapped));
+      renderSaved();
+      updateSummary();
+    } catch {}
+  }
+
+  async function loadSubscriptionHistory() {
+    const box = $("subHistoryBox");
+    const badge = $("subCurrentBadge");
+    if (!box) return;
+    if (!serverState.authenticated) {
+      if (badge) badge.textContent = "로그아웃";
+      box.textContent = "로그인하면 구독 상태와 결제 내역을 확인할 수 있어요.";
+      return;
+    }
+    try {
+      const res = await authFetch("api/subscription/history");
+      const data = await res.json();
+      if (!res.ok || !data.ok) return;
+      if (badge) badge.textContent = data.current_plan === "pro" ? "PRO 구독중" : "BASIC 무료";
+      const subText = data.active_subscription
+        ? `현재 구독: ${data.active_subscription.plan_code} (${data.active_subscription.status}, 만료 ${String(data.active_subscription.expires_at).slice(0, 10)})`
+        : "현재 활성 PRO 구독 없음 (BASIC 무료 플랜)";
+      const ordText = (data.orders && data.orders.length)
+        ? `결제 내역 ${data.orders.length}건`
+        : "결제 내역 0건 (PG 미연동)";
+      box.textContent = `${subText} · ${ordText}`;
+    } catch {}
+  }
+
+  async function loadAdminDashboard() {
+    const lockedBox = $("adminLockedBox");
+    const contentBox = $("adminContentBox");
+    const roleBadge = $("adminRoleBadge");
+    try {
+      const res = await authFetch("api/admin/dashboard");
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        if (roleBadge) roleBadge.textContent = "접근 제한";
+        if (lockedBox) lockedBox.classList.remove("hidden");
+        if (contentBox) contentBox.classList.add("hidden");
+        if ($("adminLockMsg") && data && data.message) $("adminLockMsg").textContent = data.message;
+        return;
+      }
+      if (roleBadge) roleBadge.textContent = "관리자 (admin)";
+      if (lockedBox) lockedBox.classList.add("hidden");
+      if (contentBox) contentBox.classList.remove("hidden");
+      if ($("admTotalUsers")) $("admTotalUsers").textContent = `${data.stats.total_users}명`;
+      if ($("admFreeUsers")) $("admFreeUsers").textContent = `${data.stats.free_users}명`;
+      if ($("admProUsers")) $("admProUsers").textContent = `${data.stats.pro_users}명`;
+      if ($("admTodayGens")) $("admTodayGens").textContent = `${data.stats.today_generations}회`;
+      if ($("admSubStats")) $("admSubStats").textContent = `${data.stats.active_subscriptions || 0} / ${data.stats.canceled_subscriptions || 0} / ${data.stats.expired_subscriptions || 0}`;
+      if ($("admOrderStats")) $("admOrderStats").textContent = `${data.stats.paid_orders_count || 0} / ${data.stats.failed_orders_count || 0} (${(data.stats.total_revenue_krw || 0).toLocaleString()}원)`;
+      if ($("admFreeLimit")) $("admFreeLimit").value = String(data.settings.free_daily_limit);
+      if ($("admProPrice")) $("admProPrice").value = String(data.settings.pro_price_krw);
+      try {
+        const fbRes = await authFetch("api/admin/feedback");
+        const fbData = await fbRes.json();
+        const fbBox = $("admFeedbackList");
+        if (fbBox) {
+          fbBox.innerHTML = "";
+          if (!fbRes.ok || !fbData.ok) {
+            fbBox.textContent = (fbData && fbData.message) || "피드백 목록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
+          } else if (!fbData.items.length) {
+            fbBox.textContent = "아직 접수된 베타 피드백이 없습니다.";
+          } else {
+            fbData.items.forEach((it, idx) => {
+              const row = document.createElement("div");
+              row.style.padding = "8px 0";
+              row.style.wordBreak = "break-word";
+              row.style.lineHeight = "1.5";
+              if (idx < fbData.items.length - 1) row.style.borderBottom = "1px solid var(--border)";
+              const head = document.createElement("div");
+              head.style.fontWeight = "700";
+              head.textContent = `[${it.created_at}] ${it.feature_used}`;
+              const issue = document.createElement("div");
+              issue.textContent = `• 불편: ${it.issue_text || "-"}`;
+              const sug = document.createElement("div");
+              sug.textContent = `• 제안: ${it.suggestion_text || "-"}`;
+              row.append(head, issue, sug);
+              fbBox.appendChild(row);
+            });
+          }
+        }
+      } catch {
+        if ($("admFeedbackList")) {
+          $("admFeedbackList").textContent = "연결 오류로 피드백을 불러오지 못했어요. 통계 새로고침 버튼을 눌러 주세요.";
+        }
+      }
+    } catch {}
+  }
+
+  async function tryConsumeQuota() {
+    if (true) {
+      serverState.dailyUsed = (serverState.dailyUsed || 0) + 1;
+      serverState.dailyLimit = 30;
+      updateSummary();
+      return true;
+    }
+    try {
+      const res = await authFetch("api/consume", { method: "POST" });
+      const data = await res.json();
+      if (res.status === 401) {
+        setAuthToken("");
+        serverState.authenticated = false;
+        renderAuthUI();
+        showToast((data && data.message) || "로그인이 필요합니다 · 계정 탭에서 로그인해 주세요");
+        document.querySelector('.tab-btn[data-tab="account"]')?.click();
+        return false;
+      }
+      if (data) {
+        serverState.plan = data.plan || serverState.plan;
+        if (typeof data.daily_used === "number") serverState.dailyUsed = data.daily_used;
+        if (typeof data.daily_limit === "number") serverState.dailyLimit = data.daily_limit;
+        updateSummary();
+      }
+      if (!res.ok || !data.ok) {
+        showToast((data && data.message) || "오늘 무료 생성 3회를 모두 사용했어요 · PRO 요금제를 확인해 주세요");
+        document.querySelector('.tab-btn[data-tab="pricing"]')?.click();
+        return false;
+      }
+      return true;
+    } catch {
+      showToast("서버 확인 중 문제가 생겼어요 · 잠시 후 다시 눌러 주세요");
+      return false;
+    }
+  }
+
+  function getVibe() {
+    return localStorage.getItem(K.vibe) || "친근함";
+  }
+
+  // 사용자가 입력한 값만 그대로 담고, 비어 있으면 빈 문자열로 둔다
+  function getCtx() {
+    const biz = el.shopBiz.value || "카페·디저트";
+    const vibe = getVibe();
+    return {
+      name: (el.shopName.value || "").trim(),
+      biz,
+      area: (el.shopArea.value || "").trim(),
+      sig: (el.shopSignature.value || "").trim(),
+      vibe,
+      style: VIBE_DATA[vibe] || VIBE_DATA["친근함"],
+      tags: BIZ_TAGS[biz] || BIZ_TAGS["기타 매장"]
+    };
+  }
+
+  function copyNodeText(targetNode) {
+    if (!targetNode) return;
+    const sel = window.getSelection();
+    if (sel) {
+      const range = document.createRange();
+      range.selectNodeContents(targetNode);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    try {
+      if (document.execCommand("copy")) {
+        showToast("클립보드에 복사했어요");
+        return;
+      }
+    } catch {}
+    showToast("문구가 선택됐어요 · 길게 눌러 복사하세요");
+  }
+
+  function getSaved() {
+    try { return JSON.parse(localStorage.getItem(K.saved) || "[]"); }
+    catch { return []; }
+  }
+
+  async function saveItem(title, body) {
+    const list = getSaved();
+    let serverId = null;
+    try {
+      const res = await authFetch("api/saved", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, body })
+      });
+      const data = await res.json();
+      if (res.ok && data && data.ok && data.item) {
+        serverId = data.item.id;
+      }
+    } catch {}
+    list.unshift({
+      id: serverId ? `srv_${serverId}` : (Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+      serverId,
+      title,
+      body,
+      at: new Date().toLocaleDateString("ko-KR")
+    });
+    localStorage.setItem(K.saved, JSON.stringify(list.slice(0, 40)));
+    updateSummary();
+    renderSaved();
+    showToast("저장함에 담아 두었어요");
+  }
+
+  function buildHashtagsLine(ctx, extra = []) {
+    const list = [];
+    if (ctx.name) list.push(`#${ctx.name.replace(/\s+/g, "")}`);
+    if (ctx.area) {
+      const ac = ctx.area.replace(/\s+/g, "");
+      list.push(`#${ac}`, `#${ac}${ctx.biz.split("·")[0]}`);
+    }
+    extra.filter(Boolean).forEach(t => list.push(`#${t.replace(/^#/, "").replace(/\s+/g, "")}`));
+    ctx.tags.slice(0, 4).forEach(t => list.push(`#${t}`));
+    return [...new Set(list)].slice(0, 7).join(" ");
+  }
+
+  function createEmptyNotice(msg) {
+    const box = document.createElement("div");
+    box.className = "empty-box";
+    box.textContent = msg;
+    return box;
+  }
+
+  function createResultCard({ label, subLabel, badgeClass, text, saveTitle, onRegen }) {
+    const polished = polishKorean(text);
+    const card = document.createElement("article");
+    card.className = "result-card";
+
+    const top = document.createElement("div");
+    top.className = "result-top";
+    const badge = document.createElement("span");
+    badge.className = "badge" + (badgeClass ? " " + badgeClass : "");
+    badge.textContent = label;
+    top.appendChild(badge);
+    if (subLabel) {
+      const sub = document.createElement("span");
+      sub.className = "result-sub";
+      sub.textContent = subLabel;
+      top.appendChild(sub);
+    }
+
+    const bodyBox = document.createElement("div");
+    bodyBox.className = "result-body";
+    const p = document.createElement("p");
+    p.className = "result-text";
+    p.textContent = polished;
+    bodyBox.appendChild(p);
+
+    const actions = document.createElement("div");
+    actions.className = "result-actions";
+
+    const btnRegen = document.createElement("button");
+    btnRegen.type = "button";
+    btnRegen.className = "btn";
+    btnRegen.innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>다시 생성`;
+    btnRegen.addEventListener("click", onRegen);
+
+    const btnSave = document.createElement("button");
+    btnSave.type = "button";
+    btnSave.className = "btn";
+    btnSave.innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#glyph-bookmark"></use></svg>저장`;
+    btnSave.addEventListener("click", () => saveItem(saveTitle || label, p.textContent));
+
+    const btnCopy = document.createElement("button");
+    btnCopy.type = "button";
+    btnCopy.className = "btn copy-btn";
+    btnCopy.innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>복사`;
+    btnCopy.addEventListener("click", () => copyNodeText(p));
+
+    actions.append(btnRegen, btnSave, btnCopy);
+    card.append(top, bodyBox, actions);
+    return card;
+  }
+
+  // 사용자가 요청문 형태로 길게 입력해도 핵심 소재만 깔끔히 추출
+  function extractTopicCore(rawTopic) {
+    if (!rawTopic) return "";
+    let s = rawTopic.trim();
+    s = s.replace(/^(오늘은|오늘|요즘|이번에|이번에는)\s+/g, "");
+    s = s.replace(/\s*(홍보|인스타|인스타그램|SNS|게시물|피드|문구|사진|글)(을|를|이|가)?\s*(올리고|작성하고|만들고|쓰고|홍보하고)\s*(싶어요|싶습니다|싶어요\.|주세요|해줘요|해줘)\.?$/g, "");
+    s = s.replace(/\s*(소개하는|알리는|홍보하는)\s*(카페|가게|매장|식당|샵)?\s*(게시물|피드|글|문구)?\.?$/g, "");
+    s = s.replace(/\s*(소개하고\s*싶어요|알리고\s*싶어요|올리고\s*싶어요|추천하고\s*싶어요)\.?$/g, "");
+    s = s.replace(/(을|를)\s*(소개하는|알리는)\s*$/g, "");
+    s = s.replace(/[.!?]+$/g, "").trim();
+    return s;
+  }
+
+  // topic과 sig가 겹치는 단어가 있는지 확인해 중복 반복 방지
+  function isOverlapping(a, b) {
+    if (!a || !b) return false;
+    const normA = a.replace(/[^가-힣a-zA-Z0-9]/g, "");
+    const normB = b.replace(/[^가-힣a-zA-Z0-9]/g, "");
+    if (!normA || !normB) return false;
+    if (normA.includes(normB) || normB.includes(normA)) return true;
+    const wordsB = b.split(/\s+/).filter(w => w.length >= 2);
+    return wordsB.some(w => a.includes(w));
+  }
+
+  // 1. 인스타 홍보 문구 (영업 여부 단정·불필요한 인사말 제거, 3가지 문장 구조 차별화)
+  function getInstaText(idx) {
+    const ctx = getCtx();
+    const s = seeds.insta[idx];
+    const rawTopic = (el.instaTopic.value || "").trim();
+    const coreTopic = extractTopicCore(rawTopic);
+    const showSig = ctx.sig && !isOverlapping(coreTopic, ctx.sig) ? ctx.sig : "";
+    const focus = coreTopic || showSig;
+    const shopRef = ctx.name ? (ctx.area ? `${ctx.area} ${ctx.name}` : ctx.name) : (ctx.area ? `${ctx.area} ${ctx.biz}` : ctx.biz);
+    const close = ctx.style.closers[s % ctx.style.closers.length];
+    const tags = buildHashtagsLine(ctx);
+
+    // 스타일 1: 스토리·분위기 전달형 (인사말 없이 바로 메뉴·공간 이야기로 시작)
+    if (idx === 0) {
+      const variants = focus
+        ? [
+            `${ctx.style.moodAdj} ${shopRef}에서 만나는 ${focus}.\n${showSig && coreTopic ? `${showSig}까지 함께 즐길 수 있어요.\n` : ""}${close}`,
+            `${josa(focus, "이/가")} 생각나는 날엔 ${shopRef}.\n${ctx.style.moodAdj} 분위기 속에서 부담 없이 즐겨 보세요.\n${close}`,
+            `${shopRef}의 ${focus}${showSig && coreTopic ? `, 그리고 ${showSig}` : ""}.\n잠깐 쉬어 가고 싶을 때 기분 좋게 어울리는 조합이에요.`
+          ]
+        : [
+            `${ctx.style.moodAdj} 분위기의 ${shopRef}.\n잠깐의 휴식이 필요할 때 편안하게 머물기 좋은 공간이에요.\n${close}`,
+            `일상 속에서 가볍게 들르기 좋은 ${shopRef}.\n${ctx.style.moodAdj} ${ctx.biz} 분위기를 담아냈어요.`
+          ];
+      return `${variants[s % variants.length]}\n\n${tags}`;
+    }
+
+    // 스타일 2: 구조화·정보 요약형 (한눈에 들어오는 3줄 구성)
+    if (idx === 1) {
+      const lines = [`📍 ${ctx.name || ctx.biz}${ctx.area ? ` (${ctx.area})` : ""}`];
+      if (focus) lines.push(`✨ ${focus}`);
+      if (showSig && coreTopic) lines.push(`➕ ${showSig}`);
+      lines.push(`🌿 ${ctx.style.moodAdj} ${ctx.biz}`, "", close, "", tags);
+      return lines.join("\n");
+    }
+
+    // 스타일 3: 사진·릴스용 짧은 1~2줄 감각 캡션형
+    const shortPool = focus
+      ? [
+          `${focus} 한 점, ${shopRef}.`,
+          `${shopRef}에서 즐기는 ${focus}의 시간.`,
+          `${josa(focus, "과/와")} 함께하는 ${ctx.style.moodAdj} 순간, ${shopRef}.`
+        ]
+      : [
+          `${ctx.style.moodAdj} 공간, ${shopRef}.`,
+          `${shopRef}의 오늘 한 컷.`,
+          `잠깐 멈춰 쉬어 가기 좋은 ${shopRef}.`
+        ];
+    return `${shortPool[s % shortPool.length]}\n\n${tags}`;
+  }
+
+  function renderInsta(fromButton = false) {
+    const ctx = getCtx();
+    const specs = [
+      { label: "대화·이야기형", badgeClass: "green" },
+      { label: "깔끔·요약형", badgeClass: "amber" },
+      { label: "짧은 한 컷형", badgeClass: "" }
+    ];
+    el.instaResults.innerHTML = "";
+    specs.forEach((sp, idx) => {
+      el.instaResults.appendChild(createResultCard({
+        label: sp.label,
+        subLabel: `${ctx.vibe} 분위기`,
+        badgeClass: sp.badgeClass,
+        text: getInstaText(idx),
+        saveTitle: `${ctx.name || ctx.biz} ${sp.label}`,
+        onRegen: () => {
+          seeds.insta[idx]++;
+          renderInsta(false);
+          showToast("다른 스타일 문구로 바꿨어요");
+        }
+      }));
+    });
+    if (fromButton) {
+      el.instaResults.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showToast(ctx.name ? "인스타 문구 3종을 새로 만들었어요" : "업종·분위기 기준으로 3종을 만들었어요");
+    }
+  }
+
+  // 2. 신메뉴 홍보 아이디어 (신메뉴 미입력 시 가짜 메뉴 만들지 않고 입력 안내)
+  function getNewMenuText(idx) {
+    const ctx = getCtx();
+    const s = seeds.newmenu[idx];
+    const menu = (el.newMenuName.value || "").trim();
+    const feat = (el.newMenuFeature.value || "").trim();
+    const shopRef = ctx.name ? (ctx.area ? `${ctx.area} ${ctx.name}` : ctx.name) : ctx.biz;
+    const close = ctx.style.closers[s % ctx.style.closers.length];
+    const tags = buildHashtagsLine(ctx, ["신메뉴", menu]);
+
+    if (idx === 0) {
+      const patterns = [
+        [
+          `${shopRef}에서 새 메뉴 ‘${menu}’${josa("", "을/를").trim() ? "" : ""} 선보입니다.`,
+          `‘${josa(menu, "을/를")}’ 새롭게 준비했습니다.`,
+          feat ? `이번 메뉴의 핵심은 ${feat}입니다.` : `매장 분위기에 어울리도록 오랜 시간 고민해 담았습니다.`,
+          "",
+          close,
+          "",
+          tags
+        ].filter((_, i) => i !== 0),
+        [
+          `오늘부터 ${shopRef}에서 ‘${menu}’${hasBatchim(menu) ? "을" : "를"} 만나 보실 수 있어요.`,
+          feat ? `${feat} 매력을 그대로 살려 준비했습니다.` : `${ctx.style.moodAdj} 매장과 잘 어울리는 구성으로 완성했습니다.`,
+          "",
+          close,
+          "",
+          tags
+        ],
+        [
+          `새롭게 추가된 ${shopRef}의 신메뉴, ${menu}.`,
+          feat ? `특징: ${feat}` : `정성껏 준비한 새 메뉴로 인사드립니다.`,
+          "",
+          close,
+          "",
+          tags
+        ]
+      ];
+      return patterns[s % patterns.length].join("\n");
+    }
+
+    if (idx === 1) {
+      const ideas = [
+        `• 한 줄 제목 후보: “${shopRef}의 새로운 추천, ${menu}”\n• 사진 구도 팁: ${feat ? `‘${feat}’ 특징이 잘 보이게` : "제품의 색감과 질감이 잘 드러나게"} 가까운 거리에서 자연광으로 촬영해 보세요.`,
+        `• 메뉴 소개 포인트: ${feat ? `${feat} 중심의 설명 한 줄 + 실물 사진` : "새 메뉴가 나오게 된 계기 한 줄 + 실물 사진"} 구성으로 짧게 올리면 읽기 편합니다.\n• 릴스 아이디어: 완성된 ${menu} 모습을 3~5초 세로 영상으로 담아 보세요.`,
+        `• 첫인상 문구: “${josa(menu, "이/가")} 궁금하셨다면 오늘 ${shopRef}에서 확인해 보세요.”\n• 촬영 팁: 기존 대표 메뉴와 함께 찍으면 크기나 색감 비교가 쉬워집니다.`
+      ];
+      return ideas[s % ideas.length];
+    }
+
+    const promoGuides = [
+      `• 출시 공지 팁: 메뉴 이름(${menu})과 ${feat ? `특징(${feat})` : "실물 사진"}을 첫 줄에 두면 스크롤을 멈추기 쉽습니다.\n• 매장 안내: 카운터나 메뉴판 옆에 짧은 소개 문구를 함께 두면 방문 고객에게도 자연스럽게 전달됩니다.`,
+      `• 스토리 활용법: 신메뉴 사진에 ‘궁금해요 / 먹어 보고 싶어요’ 투표 스티커를 붙여 손님 반응을 가볍게 확인해 보세요.`,
+      `• 후속 게시물 팁: 첫 공지 후 며칠 뒤 실제 손님 반응이나 준비 과정을 한 번 더 올리면 기억에 오래 남습니다.`
+    ];
+    return promoGuides[s % promoGuides.length];
+  }
+
+  function renderNewMenu(fromButton = false) {
+    const ctx = getCtx();
+    const menu = (el.newMenuName.value || "").trim();
+    if (!menu) {
+      el.newMenuResults.innerHTML = "";
+      el.newMenuResults.appendChild(createEmptyNotice("신메뉴·신상품 이름을 입력해 주세요. 입력하지 않은 메뉴는 임의로 만들어 내지 않아요."));
+      if (fromButton) {
+        el.newMenuName.focus();
+        showToast("신메뉴 이름을 먼저 입력해 주세요");
+      }
+      return;
+    }
+    const specs = [
+      { label: "인스타 출시 공지", badgeClass: "green" },
+      { label: "네이밍 · 촬영 아이디어", badgeClass: "amber" },
+      { label: "홍보 운영 팁", badgeClass: "" }
+    ];
+    el.newMenuResults.innerHTML = "";
+    specs.forEach((sp, idx) => {
+      el.newMenuResults.appendChild(createResultCard({
+        label: sp.label,
+        subLabel: menu,
+        badgeClass: sp.badgeClass,
+        text: getNewMenuText(idx),
+        saveTitle: `${menu} ${sp.label}`,
+        onRegen: () => {
+          seeds.newmenu[idx]++;
+          renderNewMenu(false);
+          showToast("새 아이디어로 바꿨어요");
+        }
+      }));
+    });
+    if (fromButton) {
+      el.newMenuResults.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showToast("신메뉴 아이디어를 새로 만들었어요");
+    }
+  }
+
+  // 3. 할인 이벤트 홍보 문구 (할인 혜택 미입력 시 가짜 혜택 만들지 않고 입력 안내)
+  function getDiscountText(idx) {
+    const ctx = getCtx();
+    const s = seeds.discount[idx];
+    const type = el.discountType.value;
+    const benefit = (el.discountBenefit.value || "").trim();
+    const period = (el.discountPeriod.value || "").trim();
+    const shopRef = ctx.name ? (ctx.area ? `${ctx.area} ${ctx.name}` : ctx.name) : ctx.biz;
+    const close = ctx.style.closers[s % ctx.style.closers.length];
+    const tags = buildHashtagsLine(ctx, ["이벤트", type.split("·")[0]]);
+
+    if (idx === 0) {
+      const leads = [
+        `${shopRef}에서 ${type} 소식을 전합니다.`,
+        `${shopRef}의 ${type} 안내입니다.`,
+        `반가운 소식! ${shopRef} ${type} 진행 안내`
+      ];
+      const lines = [leads[s % leads.length], "", `• 혜택: ${benefit}`];
+      if (period) lines.push(`• 기간·조건: ${period}`);
+      if (ctx.sig) lines.push(`• 함께 즐기기 좋은 메뉴: ${ctx.sig}`);
+      lines.push("", close, "", tags);
+      return lines.join("\n");
+    }
+
+    if (idx === 1) {
+      const variants = [
+        `${shopRef} ${type}!\n${period ? `${period} 동안 ` : ""}${benefit} 혜택을 준비했습니다.\n${close}`,
+        `지금 ${shopRef}에서는 ${type} 중입니다.\n내용: ${benefit}${period ? `\n일정: ${period}` : ""}`,
+        `찾아주시는 분들께 감사한 마음을 담아, ${shopRef}에서 ${benefit} (${type}) 혜택을 드립니다.${period ? ` (${period})` : ""}`
+      ];
+      return variants[s % variants.length];
+    }
+
+    const stories = [
+      `${shopRef} ${type}\n✔ 혜택: ${benefit}${period ? `\n✔ 기간: ${period}` : ""}`,
+      `${period ? `${period}\n` : ""}${shopRef}에서 만나는 ${benefit}!`,
+      `오늘의 소식: ${shopRef} ${benefit}${period ? ` (${period})` : ""}`
+    ];
+    return stories[s % stories.length];
+  }
+
+  function renderDiscount(fromButton = false) {
+    const ctx = getCtx();
+    const benefit = (el.discountBenefit.value || "").trim();
+    if (!benefit) {
+      el.discountResults.innerHTML = "";
+      el.discountResults.appendChild(createEmptyNotice("할인·혜택 내용을 입력해 주세요. 입력하지 않은 할인율이나 기간은 임의로 만들지 않아요."));
+      if (fromButton) {
+        el.discountBenefit.focus();
+        showToast("할인·혜택 내용을 먼저 입력해 주세요");
+      }
+      return;
+    }
+    const type = el.discountType.value;
+    const specs = [
+      { label: "인스타 피드 공지형", badgeClass: "green" },
+      { label: "매장 안내 · 카톡용", badgeClass: "amber" },
+      { label: "스토리 짧은 요약형", badgeClass: "" }
+    ];
+    el.discountResults.innerHTML = "";
+    specs.forEach((sp, idx) => {
+      el.discountResults.appendChild(createResultCard({
+        label: sp.label,
+        subLabel: type,
+        badgeClass: sp.badgeClass,
+        text: getDiscountText(idx),
+        saveTitle: `${ctx.name || ctx.biz} ${type} ${sp.label}`,
+        onRegen: () => {
+          seeds.discount[idx]++;
+          renderDiscount(false);
+          showToast("새 이벤트 문구로 바꿨어요");
+        }
+      }));
+    });
+    if (fromButton) {
+      el.discountResults.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showToast("할인 이벤트 문구를 새로 만들었어요");
+    }
+  }
+
+  // 4. 해시태그 추천
+  let pickedTags = new Set();
+  function renderHashtags() {
+    const ctx = getCtx();
+    const focus = (el.tagFocus.value || "").trim();
+    const areaClean = ctx.area.replace(/\s+/g, "");
+    const shopClean = ctx.name.replace(/\s+/g, "");
+    const bizShort = ctx.biz.split("·")[0];
+
+    const extraPools = [
+      ["오늘의추천", "일상공유", "방문환영", "소상공인"],
+      ["동네가게", "추천장소", "우리동네", "기분전환"],
+      ["저장각", "데일리픽", "로컬샵", "단골가게"]
+    ];
+    const extraSet = extraPools[seeds.tags % extraPools.length];
+
+    const pool = [
+      shopClean,
+      areaClean ? `${areaClean}${bizShort}` : "",
+      areaClean ? `${areaClean}맛집` : "",
+      areaClean ? `${areaClean}핫플` : "",
+      focus ? focus.replace(/\s+/g, "") : "",
+      ...ctx.tags,
+      ...extraSet
+    ].filter(Boolean);
+
+    const unique = [...new Set(pool)].slice(0, 16);
+    if (pickedTags.size === 0) {
+      unique.slice(0, 8).forEach(t => pickedTags.add(t));
+    }
+
+    el.tagResults.innerHTML = "";
+
+    const card = document.createElement("article");
+    card.className = "result-card";
+
+    const infoTop = document.createElement("div");
+    infoTop.className = "result-top";
+    const b = document.createElement("span");
+    b.className = "badge green";
+    b.textContent = `추천 태그 ${unique.length}개`;
+    const sub = document.createElement("span");
+    sub.className = "result-sub";
+    sub.textContent = "눌러서 선택/해제";
+    infoTop.append(b, sub);
+
+    const grid = document.createElement("div");
+    grid.className = "tag-grid";
+
+    const bodyBox = document.createElement("div");
+    bodyBox.className = "result-body";
+    const preview = document.createElement("p");
+    preview.className = "result-text";
+    preview.style.fontSize = "13.5px";
+    bodyBox.appendChild(preview);
+
+    function syncPreview() {
+      const chosen = unique.filter(t => pickedTags.has(t));
+      preview.textContent = chosen.length ? chosen.map(t => `#${t}`).join(" ") : "태그를 하나 이상 눌러 선택해 주세요.";
+    }
+
+    unique.forEach(tag => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tag-pill" + (pickedTags.has(tag) ? " picked" : "");
+      btn.textContent = `#${tag}`;
+      btn.addEventListener("click", () => {
+        if (pickedTags.has(tag)) pickedTags.delete(tag);
+        else pickedTags.add(tag);
+        btn.classList.toggle("picked");
+        syncPreview();
+      });
+      grid.appendChild(btn);
+    });
+
+    syncPreview();
+
+    const actions = document.createElement("div");
+    actions.className = "result-actions";
+
+    const btnRegen = document.createElement("button");
+    btnRegen.type = "button";
+    btnRegen.className = "btn";
+    btnRegen.innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>다시 생성`;
+    btnRegen.addEventListener("click", () => {
+      seeds.tags++;
+      pickedTags.clear();
+      renderHashtags();
+      showToast("태그 조합을 바꿨어요");
+    });
+
+    const btnAll = document.createElement("button");
+    btnAll.type = "button";
+    btnAll.className = "btn";
+    btnAll.textContent = "전체 복사";
+    btnAll.addEventListener("click", () => {
+      preview.textContent = unique.map(t => `#${t}`).join(" ");
+      copyNodeText(preview);
+    });
+
+    const btnSel = document.createElement("button");
+    btnSel.type = "button";
+    btnSel.className = "btn copy-btn";
+    btnSel.innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>선택 복사`;
+    btnSel.addEventListener("click", () => {
+      const chosen = unique.filter(t => pickedTags.has(t));
+      if (!chosen.length) return showToast("먼저 태그를 골라 주세요");
+      preview.textContent = chosen.map(t => `#${t}`).join(" ");
+      copyNodeText(preview);
+    });
+
+    actions.append(btnRegen, btnAll, btnSel);
+    card.append(infoTop, grid, bodyBox, actions);
+    el.tagResults.appendChild(card);
+  }
+
+  // 5. 일주일 SNS 게시물 계획 (입력된 가게 정보만 사용, 시간·수량 추측 없음)
+  function makeDayOption(ctx, dayIdx, variant) {
+    const shopRef = ctx.name || ctx.biz;
+    const sigPart = ctx.sig ? `${ctx.sig} 중심으로 ` : "";
+    const table = [
+      [
+        { day: "월", format: "피드 사진", title: "한 주 시작 인사 & 매장 오픈 모습", caption: polishKorean(`${shopRef}의 ${ctx.style.moodAdj} 오픈 풍경을 사진 한 장과 함께 가볍게 올려 보세요.`) },
+        { day: "월", format: "스토리", title: "이번 주 매장 소식 가볍게 전하기", caption: polishKorean(`${shopRef}의 이번 주 준비 상황이나 인사말을 짧게 공유해 보세요.`) }
+      ],
+      [
+        { day: "화", format: "짧은 영상·릴스", title: "준비 과정 5초 클립 올리기", caption: polishKorean(`${sigPart}정성껏 준비하는 움직임이나 소리만 짧게 담아도 저장 수가 올라갑니다.`) },
+        { day: "화", format: "피드 클로즈업", title: "가장 자신 있는 포인트 한 컷", caption: polishKorean(ctx.sig ? `${ctx.sig}의 디테일이 잘 보이게 가까이서 찍어 소개해 보세요.` : `${shopRef}의 매력이 가장 잘 드러나는 한 장면을 골라 올려 보세요.`) }
+      ],
+      [
+        { day: "수", format: "스토리 투표", title: "손님 취향 묻는 가벼운 투표", caption: polishKorean(`${ctx.biz} 손님들이 가볍게 누를 수 있는 2지선다 투표 스티커로 소통해 보세요.`) },
+        { day: "수", format: "스토리 사진", title: "매장 한쪽 공간 소개하기", caption: polishKorean(`${shopRef}의 분위기가 잘 느껴지는 자리나 소품 사진을 올려 보세요.`) }
+      ],
+      [
+        { day: "목", format: "피드 정보글", title: "사장님이 알려 주는 이용 팁", caption: polishKorean(`${ctx.biz}을 더 만족스럽게 즐기는 방법이나 작은 추천 조합을 3줄로 정리해 보세요.`) },
+        { day: "목", format: "비하인드 컷", title: "보이지 않는 준비 과정 공유", caption: polishKorean(`${shopRef}에서 매일 신경 쓰는 위생·품질 관리나 준비 모습을 보여 주세요.`) }
+      ],
+      [
+        { day: "금", format: "피드·스토리", title: "주말 방문 전 가벼운 추천", caption: polishKorean(`주말을 앞두고 ${shopRef}에서 추천하고 싶은 포인트${ctx.sig ? `(${ctx.sig})` : ""}를 미리 띄워 보세요.`) },
+        { day: "금", format: "짧은 영상", title: "매장 분위기 미리보기 3초 컷", caption: polishKorean(`${ctx.style.moodAdj} 매장 분위기가 잘 드러나는 짧은 영상으로 주말 관심을 모아 보세요.`) }
+      ],
+      [
+        { day: "토", format: "고객 후기 공유", title: "방문 고객 사진·후기 감사 인사", caption: polishKorean(`손님이 올려 주신 후기나 태그를 허락받아 공유하며 감사 인사를 전해 보세요.`) },
+        { day: "토", format: "실시간 스토리", title: "오늘의 현장 모습 가볍게 전하기", caption: polishKorean(`${shopRef}의 토요일 현장 분위기를 사진 한 장으로 짧게 공유해 보세요.`) }
+      ],
+      [
+        { day: "일", format: "스토리 소통", title: "한 주 마감 감사 인사", caption: polishKorean(`한 주 동안 ${josa(shopRef, "을/를")} 찾아 주신 분들께 진심 어린 감사 인사를 남겨 보세요.`) },
+        { day: "일", format: "피드 요약", title: "이번 주 베스트 컷 모음", caption: polishKorean(`이번 주 반응이 좋았던 사진 몇 장을 묶어 올리며 한 주를 정리해 보세요.`) }
+      ]
+    ];
+    const choices = table[dayIdx];
+    return choices[variant % choices.length];
+  }
+
+  function defaultWeeklyPlan(ctx) {
+    return Array.from({ length: 7 }, (_, i) => makeDayOption(ctx, i, seeds.weekly[i]));
+  }
+
+  function getWeeklyDone() {
+    try { return JSON.parse(localStorage.getItem(K.weeklyDone) || "{}"); }
+    catch { return {}; }
+  }
+
+  function renderWeekly(forceReset = false) {
+    const ctx = getCtx();
+    let plan;
+    if (forceReset) {
+      plan = defaultWeeklyPlan(ctx);
+      localStorage.setItem(K.weeklyPlan, JSON.stringify(plan));
+      localStorage.setItem(K.weeklyDone, "{}");
+      showToast("이번 주 계획을 새로 짰어요");
+    } else {
+      try { plan = JSON.parse(localStorage.getItem(K.weeklyPlan) || "null"); }
+      catch { plan = null; }
+      if (!plan) {
+        plan = defaultWeeklyPlan(ctx);
+        localStorage.setItem(K.weeklyPlan, JSON.stringify(plan));
+      }
+    }
+
+    const doneMap = getWeeklyDone();
+    el.weeklyList.innerHTML = "";
+
+    plan.forEach((item, idx) => {
+      const isDone = !!doneMap[idx];
+      const card = document.createElement("article");
+      card.className = "plan-card" + (isDone ? " done" : "");
+
+      const head = document.createElement("div");
+      head.className = "plan-head";
+      head.setAttribute("role", "checkbox");
+      head.setAttribute("aria-checked", isDone ? "true" : "false");
+
+      const chk = document.createElement("span");
+      chk.className = "chk";
+      chk.innerHTML = isDone ? `<svg class="glyph" style="width:14px;height:14px" aria-hidden="true"><use href="#glyph-check"></use></svg>` : "";
+
+      const body = document.createElement("div");
+      body.className = "plan-body";
+
+      const meta = document.createElement("div");
+      meta.className = "plan-meta";
+      meta.innerHTML = `<span class="badge">${item.day}요일</span><span>${item.format}</span>`;
+
+      const title = document.createElement("div");
+      title.className = "plan-title";
+      title.textContent = polishKorean(item.title);
+
+      const cap = document.createElement("div");
+      cap.className = "plan-caption";
+      cap.textContent = polishKorean(item.caption);
+
+      body.append(meta, title, cap);
+      head.append(chk, body);
+
+      head.addEventListener("click", () => {
+        const cur = getWeeklyDone();
+        cur[idx] = !cur[idx];
+        localStorage.setItem(K.weeklyDone, JSON.stringify(cur));
+        renderWeekly(false);
+        updateSummary();
+      });
+
+      const copyTarget = document.createElement("span");
+      copyTarget.className = "hidden";
+      copyTarget.textContent = polishKorean(`[${item.day}요일 · ${item.format}]\n${item.title}\n${item.caption}`);
+
+      const actions = document.createElement("div");
+      actions.className = "result-actions two";
+
+      const btnRegen = document.createElement("button");
+      btnRegen.type = "button";
+      btnRegen.className = "btn";
+      btnRegen.innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>다시 생성`;
+      btnRegen.addEventListener("click", () => {
+        seeds.weekly[idx]++;
+        plan[idx] = makeDayOption(getCtx(), idx, seeds.weekly[idx]);
+        localStorage.setItem(K.weeklyPlan, JSON.stringify(plan));
+        renderWeekly(false);
+        showToast(`${item.day}요일 계획을 바꿨어요`);
+      });
+
+      const btnCopy = document.createElement("button");
+      btnCopy.type = "button";
+      btnCopy.className = "btn copy-btn";
+      btnCopy.innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>복사`;
+      btnCopy.addEventListener("click", () => {
+        copyTarget.classList.remove("hidden");
+        copyNodeText(copyTarget);
+        copyTarget.classList.add("hidden");
+      });
+
+      actions.append(btnRegen, btnCopy);
+      card.append(head, copyTarget, actions);
+      el.weeklyList.appendChild(card);
+    });
+  }
+
+  // 6. 저장함 렌더
+  function renderSaved() {
+    const list = getSaved();
+    el.savedList.innerHTML = "";
+    if (!list.length) {
+      el.savedList.appendChild(createEmptyNotice("아직 저장한 문구가 없어요. 마음에 드는 문구 카드에서 ‘저장’을 눌러 보세요."));
+      return;
+    }
+
+    list.forEach((item) => {
+      const card = document.createElement("article");
+      card.className = "result-card";
+
+      const top = document.createElement("div");
+      top.className = "result-top";
+      const b = document.createElement("span");
+      b.className = "badge";
+      b.textContent = `${item.title} · ${item.at}`;
+      top.appendChild(b);
+
+      const bodyBox = document.createElement("div");
+      bodyBox.className = "result-body";
+      const p = document.createElement("p");
+      p.className = "result-text";
+      p.textContent = item.body;
+      bodyBox.appendChild(p);
+
+      const actions = document.createElement("div");
+      actions.className = "result-actions two";
+
+      const btnDel = document.createElement("button");
+      btnDel.type = "button";
+      btnDel.className = "btn";
+      btnDel.innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg>삭제`;
+      btnDel.addEventListener("click", async () => {
+        if (item.serverId) {
+          try { await authFetch(`api/saved/${item.serverId}`, { method: "DELETE" }); } catch {}
+        }
+        const next = getSaved().filter(x => x.id !== item.id);
+        localStorage.setItem(K.saved, JSON.stringify(next));
+        renderSaved();
+        updateSummary();
+      });
+
+      const btnCopy = document.createElement("button");
+      btnCopy.type = "button";
+      btnCopy.className = "btn copy-btn";
+      btnCopy.innerHTML = `<svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>복사`;
+      btnCopy.addEventListener("click", () => copyNodeText(p));
+
+      actions.append(btnDel, btnCopy);
+      card.append(top, bodyBox, actions);
+      el.savedList.appendChild(card);
+    });
+  }
+
+  function updateSummary() {
+    const ctx = getCtx();
+    el.heroShopName.textContent = ctx.name || "가게 이름을 입력해 주세요";
+    el.heroShopMeta.textContent = `${ctx.biz}${ctx.area ? " · " + ctx.area : ""} · ${ctx.vibe} 분위기`;
+    el.statVibe.textContent = ctx.vibe;
+
+    const savedCnt = getSaved().length;
+    el.statSaved.textContent = `${savedCnt}개`;
+    el.savedBadgeCount.textContent = savedCnt;
+
+    const used = serverState.dailyUsed;
+    const limit = serverState.dailyLimit;
+    const left = Math.max(0, limit - used);
+    if (el.statQuota) el.statQuota.textContent = `${used} / ${limit}회`;
+    if (el.pricingQuotaNote) el.pricingQuotaNote.textContent = `오늘 ${used} / ${limit}회 사용`;
+    const iq = $("instaQuotaVal");
+    if (iq) iq.textContent = `${used} / ${limit}회 사용 (남음 ${left}회)`;
+    const pb = $("pricingPlanBadge");
+    if (pb) pb.textContent = serverState.plan === "pro" ? "PRO 플랜 이용 중" : "무료 플랜 이용 중";
+
+    const doneMap = getWeeklyDone();
+    const doneCnt = Object.values(doneMap).filter(Boolean).length;
+    el.heroPlanPill.textContent = `주간 게시 ${doneCnt}/7일`;
+  }
+
+  function restoreInputs() {
+    el.shopName.value = localStorage.getItem(K.name) ?? "";
+    el.shopBiz.value = localStorage.getItem(K.biz) ?? "카페·디저트";
+    el.shopArea.value = localStorage.getItem(K.area) ?? "";
+    el.shopSignature.value = localStorage.getItem(K.sig) ?? "";
+    el.instaTopic.value = localStorage.getItem(K.instaTopic) ?? "";
+    el.newMenuName.value = localStorage.getItem(K.newMenuName) ?? "";
+    el.newMenuFeature.value = localStorage.getItem(K.newMenuFeat) ?? "";
+    el.discountType.value = localStorage.getItem(K.discType) ?? "타임세일";
+    el.discountBenefit.value = localStorage.getItem(K.discBenefit) ?? "";
+    el.discountPeriod.value = localStorage.getItem(K.discPeriod) ?? "";
+    el.tagFocus.value = localStorage.getItem(K.tagFocus) ?? "";
+
+    const vibe = getVibe();
+    document.querySelectorAll("#vibeChips .chip").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.vibe === vibe);
+    });
+  }
+
+  function bindInputs() {
+    const pairs = [
+      [el.shopName, K.name],
+      [el.shopBiz, K.biz],
+      [el.shopArea, K.area],
+      [el.shopSignature, K.sig],
+      [el.instaTopic, K.instaTopic],
+      [el.newMenuName, K.newMenuName],
+      [el.newMenuFeature, K.newMenuFeat],
+      [el.discountType, K.discType],
+      [el.discountBenefit, K.discBenefit],
+      [el.discountPeriod, K.discPeriod],
+      [el.tagFocus, K.tagFocus]
+    ];
+
+    pairs.forEach(([node, key]) => {
+      const evt = node.tagName === "SELECT" ? "change" : "input";
+      node.addEventListener(evt, () => {
+        localStorage.setItem(key, node.value);
+        updateSummary();
+        if (node === el.shopName || node === el.shopBiz || node === el.shopArea || node === el.shopSignature || node === el.instaTopic) {
+          renderInsta(false);
+        }
+      });
+    });
+
+    document.querySelectorAll("#vibeChips .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        localStorage.setItem(K.vibe, btn.dataset.vibe);
+        document.querySelectorAll("#vibeChips .chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        updateSummary();
+        renderInsta();
+        renderNewMenu();
+        renderDiscount();
+        showToast(`${btn.dataset.vibe} 분위기로 바꿨어요`);
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".panel").forEach(p => p.classList.add("hidden"));
+        $("panel-" + target).classList.remove("hidden");
+        sessionStorage.setItem("bh_active_tab", target);
+      });
+    });
+
+    const lastTab = sessionStorage.getItem("bh_active_tab");
+    if (lastTab && $("panel-" + lastTab)) {
+      document.querySelector(`.tab-btn[data-tab="${lastTab}"]`)?.click();
+    }
+
+    $("btnGenInsta").addEventListener("click", async () => {
+      if (!(await tryConsumeQuota())) return;
+      seeds.insta = seeds.insta.map(n => n + 1);
+      renderInsta(true);
+    });
+    $("btnGenNewMenu").addEventListener("click", async () => {
+      if (!(el.newMenuName.value || "").trim()) {
+        renderNewMenu(true);
+        return;
+      }
+      if (!(await tryConsumeQuota())) return;
+      seeds.newmenu = seeds.newmenu.map(n => n + 1);
+      renderNewMenu(true);
+    });
+    $("btnGenDiscount").addEventListener("click", async () => {
+      if (!(el.discountBenefit.value || "").trim()) {
+        renderDiscount(true);
+        return;
+      }
+      if (!(await tryConsumeQuota())) return;
+      seeds.discount = seeds.discount.map(n => n + 1);
+      renderDiscount(true);
+    });
+    document.querySelectorAll("[data-go-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelector(`.tab-btn[data-tab="${btn.dataset.goTab}"]`)?.click();
+      });
+    });
+    $("btnCheckReviewAuth")?.addEventListener("click", async () => {
+      try {
+        const res = await authFetch("api/review-reply", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ review: "권한 확인" })
+        });
+        const data = await res.json();
+        const note = $("reviewServerNote");
+        if (note) note.textContent = `서버 응답 (${res.status}): ${data.message}`;
+        showToast(data.message || "PRO 플랜 전용 기능입니다");
+      } catch {
+        showToast("서버 권한을 확인하지 못했어요");
+      }
+    });
+    $("btnPreviewPremium")?.addEventListener("click", async () => {
+      try {
+        const res = await authFetch("api/pro-interest", { method: "POST" });
+        const data = await res.json();
+        const msgBox = $("proStatusMsg");
+        if (msgBox) msgBox.textContent = data.message;
+        showToast(data.message || "결제 기능은 아직 연결되지 않았어요");
+      } catch {
+        showToast("결제 기능은 아직 연결되지 않았어요");
+      }
+    });
+    $("btnRegister")?.addEventListener("click", async () => {
+      const email = ($("authEmail")?.value || "").trim();
+      const password = $("authPassword")?.value || "";
+      try {
+        const res = await fetch("api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          if ($("authErrorMsg")) $("authErrorMsg").textContent = data.message || "회원가입에 실패했어요";
+          return;
+        }
+        if ($("authErrorMsg")) $("authErrorMsg").textContent = "";
+        setAuthToken(data.token);
+        await syncServerStatus();
+        showToast("회원가입 및 로그인 완료!");
+      } catch {
+        if ($("authErrorMsg")) $("authErrorMsg").textContent = "서버 연결 오류가 발생했어요";
+      }
+    });
+    $("btnLogin")?.addEventListener("click", async () => {
+      const email = ($("authEmail")?.value || "").trim();
+      const password = $("authPassword")?.value || "";
+      try {
+        const res = await fetch("api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          if ($("authErrorMsg")) $("authErrorMsg").textContent = data.message || "로그인에 실패했어요";
+          return;
+        }
+        if ($("authErrorMsg")) $("authErrorMsg").textContent = "";
+        setAuthToken(data.token);
+        await syncServerStatus();
+        showToast("로그인되었어요");
+      } catch {
+        if ($("authErrorMsg")) $("authErrorMsg").textContent = "서버 연결 오류가 발생했어요";
+      }
+    });
+    $("btnLogout")?.addEventListener("click", async () => {
+      try { await authFetch("api/auth/logout", { method: "POST" }); } catch {}
+      setAuthToken("");
+      localStorage.setItem(K.saved, "[]");
+      serverState.authenticated = false;
+      serverState.isAdmin = false;
+      renderAuthUI();
+      renderSaved();
+      await syncServerStatus();
+      showToast("로그아웃되었어요");
+    });
+    $("btnChangePw")?.addEventListener("click", async () => {
+      const current_password = $("curPwInput")?.value || "";
+      const new_password = $("newPwInput")?.value || "";
+      try {
+        const res = await authFetch("api/auth/change-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ current_password, new_password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.message || "비밀번호 변경에 실패했어요");
+          return;
+        }
+        setAuthToken(data.token);
+        if ($("curPwInput")) $("curPwInput").value = "";
+        if ($("newPwInput")) $("newPwInput").value = "";
+        showToast("비밀번호가 변경되었어요");
+      } catch {
+        showToast("비밀번호 변경 중 오류가 발생했어요");
+      }
+    });
+    $("btnDeleteAccount")?.addEventListener("click", async () => {
+      const password = $("delPwInput")?.value || "";
+      if (!password) {
+        showToast("탈퇴 확인용 비밀번호를 입력해 주세요");
+        return;
+      }
+      try {
+        const res = await authFetch("api/auth/delete-account", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.message || "계정 삭제에 실패했어요");
+          return;
+        }
+        setAuthToken("");
+        if ($("delPwInput")) $("delPwInput").value = "";
+        serverState.authenticated = false;
+        serverState.isAdmin = false;
+        renderAuthUI();
+        await syncServerStatus();
+        showToast("계정과 데이터가 삭제되었어요");
+      } catch {
+        showToast("계정 삭제 중 오류가 발생했어요");
+      }
+    });
+    $("btnSubmitFeedback")?.addEventListener("click", async () => {
+      const btn = $("btnSubmitFeedback");
+      const feature_used = $("fbFeature")?.value || "기타";
+      const issue_text = ($("fbIssue")?.value || "").trim();
+      const suggestion_text = ($("fbSuggestion")?.value || "").trim();
+      const msg = $("fbStatusMsg");
+      if (!issue_text && !suggestion_text) {
+        if (msg) msg.textContent = "불편했던 점이나 개선 의견 중 하나 이상을 입력해 주세요.";
+        showToast("의견을 입력해 주세요");
+        return;
+      }
+      if (btn) btn.disabled = true;
+      try {
+        const fbCopyText = `[사장님 도우미 AI 베타 피드백]\n• 기능: ${feature_used}\n• 불편한 점: ${issue_text || "-"}\n• 개선 의견: ${suggestion_text || "-"}`;
+        copyTextFallback(fbCopyText);
+        if ($("fbIssue")) $("fbIssue").value = "";
+        if ($("fbSuggestion")) $("fbSuggestion").value = "";
+        if (msg) msg.textContent = "피드백 내용이 복사되었어요! 받으신 인스타 DM으로 바로 붙여넣어 보내주시면 됩니다.";
+        showToast("피드백 문구 복사 완료 · DM으로 보내주세요!");
+        return;
+        const res = await fetch("api/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ feature_used, issue_text, suggestion_text })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          if (msg) msg.textContent = data.message || "피드백을 보내지 못했어요. 입력 내용을 확인해 주세요.";
+          showToast(data.message || "피드백 제출 실패");
+          return;
+        }
+        if ($("fbIssue")) $("fbIssue").value = "";
+        if ($("fbSuggestion")) $("fbSuggestion").value = "";
+        if (msg) msg.textContent = data.message;
+        showToast("피드백이 접수되었어요!");
+      } catch {
+        if (msg) msg.textContent = "일시적인 연결 오류로 피드백을 보내지 못했어요. 잠시 후 다시 눌러 주세요.";
+        showToast("연결 오류가 발생했어요");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+    $("btnRefreshAdmin")?.addEventListener("click", () => {
+      loadAdminDashboard();
+      showToast("관리자 통계를 새로고침했어요");
+    });
+    $("btnSaveAdminSettings")?.addEventListener("click", async () => {
+      try {
+        const res = await authFetch("api/admin/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            free_daily_limit: Number($("admFreeLimit")?.value || 3),
+            pro_price_krw: Number($("admProPrice")?.value || 9900)
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast((data && data.message) || "설정을 저장하지 못했어요");
+          return;
+        }
+        await syncServerStatus();
+        showToast("서비스 설정을 서버에 저장했어요");
+      } catch {
+        showToast("서버 설정 저장 중 오류가 발생했어요");
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) syncServerStatus();
+    });
+    $("btnGenTags").addEventListener("click", () => {
+      seeds.tags++;
+      pickedTags.clear();
+      renderHashtags();
+      showToast("새 해시태그를 추천했어요");
+    });
+    $("btnGenWeekly").addEventListener("click", () => renderWeekly(true));
+    $("btnClearSaved").addEventListener("click", () => {
+      localStorage.setItem(K.saved, "[]");
+      renderSaved();
+      updateSummary();
+      showToast("저장함을 비웠어요");
+    });
+  }
+
+  function safeRun(fn, fallbackEl) {
+    try {
+      fn();
+    } catch (err) {
+      if (fallbackEl) {
+        fallbackEl.innerHTML = "";
+        fallbackEl.appendChild(createEmptyNotice("일시적인 오류가 발생했어요: " + (err && err.message ? err.message : String(err))));
+      }
+    }
+  }
+
+  safeRun(restoreInputs);
+  safeRun(bindInputs);
+  safeRun(updateSummary);
+  safeRun(syncServerStatus);
+  safeRun(() => renderInsta(false), el.instaResults);
+  safeRun(() => renderNewMenu(false), el.newMenuResults);
+  safeRun(() => renderDiscount(false), el.discountResults);
+  safeRun(renderHashtags, el.tagResults);
+  safeRun(() => renderWeekly(false), el.weeklyList);
+  safeRun(renderSaved, el.savedList);
+})();
+</script>
+</body>
+</html>
